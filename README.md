@@ -18,7 +18,8 @@ Learner progress is saved in each learner's browser.
 
 > Production note: the scenario, terminology, policies, reporting channels and assessment answers should be reviewed and approved by PRCI before release.
 
-## Python edition: Puerto Rico Agency Tour
-`python-app/` contains an interactive desktop version built with pygame: a map
-of Puerto Rico with eight simulated government agencies, each opening its own
-Learning Department. See [`python-app/README.md`](python-app/README.md).
+## Versión en Python: Recorrido por las agencias de Puerto Rico
+La carpeta `python-app/` contiene una versión interactiva de escritorio, en
+español, hecha con pygame: un mapa de Puerto Rico con ocho agencias de
+gobierno simuladas, cada una con su propio Departamento de Aprendizaje. Vea
+las instrucciones de cómo empezar en [`python-app/README.md`](python-app/README.md).

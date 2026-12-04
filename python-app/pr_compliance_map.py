@@ -1,23 +1,25 @@
 """
-Compliance Route 101 - Puerto Rico Agency Tour
-==============================================
-An interactive map of Puerto Rico. Each building is a simulated government
-agency; click one to enter its Learning Department (lessons + knowledge
-check + badge). Visit all eight to unlock the certificate.
+Ruta de Cumplimiento 101 - Recorrido por las agencias de Puerto Rico
+====================================================================
+Mapa interactivo de Puerto Rico. Cada edificio es una agencia de gobierno
+simulada; haga clic en una para entrar a su Departamento de Aprendizaje
+(lecciones + preguntas de repaso + insignia). Visite las ocho para obtener
+el certificado.
 
-Run:
+Cómo ejecutarlo:
     pip install pygame
     python pr_compliance_map.py
 
-Controls:
-    Mouse ............ hover and click buildings / buttons
-    1-8 .............. open an agency from the map
-    Enter / Right .... next step       Left ..... previous step
-    1-4 .............. answer a question in a knowledge check
-    Esc .............. back (department -> map -> title -> quit)
+Controles:
+    Ratón ............ señalar y hacer clic en edificios y botones
+    1-8 .............. abrir una agencia desde el mapa
+    Enter / Derecha .. siguiente paso     Izquierda ..... paso anterior
+    1-4 .............. contestar una pregunta de repaso
+    H ................ ver las instrucciones (Cómo empezar)
+    Esc .............. regresar (departamento -> mapa -> portada -> salir)
 
-Course text lives in agencies.py. Progress is saved to progress.json next to
-this file.
+El contenido del curso está en agencies.py. El progreso se guarda en
+progress.json, junto a este archivo.
 """
 
 import json
@@ -64,36 +66,81 @@ PR_RED = (230, 40, 56)
 PR_BLUE = (20, 82, 196)
 
 # ──────────────────────────── geography data ─────────────────────────────
-# Approximate coastline of Puerto Rico (lon, lat), clockwise from the NW.
+# Coastline of Puerto Rico (lon, lat), clockwise from Punta Borinquen (NW).
 COAST = [
-    (-67.16, 18.51), (-67.03, 18.48), (-66.90, 18.49), (-66.75, 18.49),
-    (-66.60, 18.48), (-66.45, 18.47), (-66.30, 18.475), (-66.17, 18.47),
-    (-66.10, 18.47), (-65.98, 18.45), (-65.85, 18.42), (-65.75, 18.39),
-    (-65.63, 18.38), (-65.60, 18.30), (-65.66, 18.22), (-65.73, 18.12),
-    (-65.83, 18.01), (-65.95, 17.97), (-66.15, 17.93), (-66.30, 17.95),
-    (-66.45, 17.97), (-66.62, 17.98), (-66.80, 17.97), (-66.95, 17.94),
-    (-67.10, 17.95), (-67.20, 17.93), (-67.20, 18.05), (-67.17, 18.15),
-    (-67.16, 18.22), (-67.20, 18.30), (-67.26, 18.37), (-67.17, 18.43),
+    # Costa norte
+    (-67.16, 18.50), (-67.13, 18.515), (-67.08, 18.51), (-67.02, 18.50),
+    (-66.94, 18.485), (-66.85, 18.49), (-66.79, 18.49), (-66.72, 18.48),
+    (-66.63, 18.49), (-66.55, 18.49), (-66.48, 18.49), (-66.39, 18.49),
+    (-66.31, 18.48), (-66.25, 18.48), (-66.19, 18.47), (-66.15, 18.46),
+    (-66.12, 18.45), (-66.11, 18.47), (-66.06, 18.46), (-65.99, 18.45),
+    (-65.93, 18.44), (-65.87, 18.43), (-65.80, 18.40), (-65.72, 18.39),
+    (-65.66, 18.385), (-65.62, 18.37),
+    # Costa este
+    (-65.62, 18.33), (-65.64, 18.27), (-65.63, 18.23), (-65.68, 18.21),
+    (-65.72, 18.17), (-65.75, 18.13), (-65.78, 18.09), (-65.82, 18.04),
+    (-65.85, 18.01), (-65.88, 17.99),
+    # Costa sur
+    (-65.95, 17.98), (-66.01, 17.97), (-66.07, 17.96), (-66.13, 17.94),
+    (-66.18, 17.93), (-66.23, 17.935), (-66.29, 17.94), (-66.36, 17.95),
+    (-66.43, 17.96), (-66.50, 17.97), (-66.57, 17.97), (-66.62, 17.975),
+    (-66.68, 17.98), (-66.74, 17.985), (-66.79, 17.99), (-66.85, 17.97),
+    (-66.91, 17.95), (-66.97, 17.955), (-67.04, 17.96), (-67.11, 17.95),
+    (-67.19, 17.93),
+    # Costa oeste
+    (-67.21, 17.97), (-67.20, 18.02), (-67.18, 18.07), (-67.20, 18.12),
+    (-67.18, 18.17), (-67.16, 18.21), (-67.19, 18.27), (-67.23, 18.32),
+    (-67.27, 18.36), (-67.24, 18.38), (-67.20, 18.39), (-67.17, 18.43),
+    (-67.15, 18.47),
 ]
-VIEQUES = [(-65.58, 18.12), (-65.45, 18.155), (-65.30, 18.135), (-65.26, 18.10),
-           (-65.40, 18.085), (-65.55, 18.08)]
-CULEBRA = [(-65.34, 18.33), (-65.25, 18.345), (-65.23, 18.30), (-65.31, 18.29)]
+VIEQUES = [(-65.58, 18.12), (-65.52, 18.15), (-65.45, 18.155), (-65.37, 18.15), (-65.30, 18.135),
+           (-65.26, 18.11), (-65.30, 18.09), (-65.40, 18.085), (-65.48, 18.09), (-65.55, 18.08)]
+CULEBRA = [(-65.34, 18.33), (-65.29, 18.345), (-65.25, 18.345), (-65.23, 18.31), (-65.27, 18.29),
+           (-65.31, 18.29)]
+CAJA_DE_MUERTOS = [(-66.53, 17.90), (-66.51, 17.905), (-66.505, 17.89), (-66.52, 17.885)]
+MONA = [(-67.94, 18.11), (-67.90, 18.12), (-67.86, 18.11), (-67.84, 18.08), (-67.87, 18.06),
+        (-67.92, 18.065), (-67.95, 18.09)]
 
-# Coastal ring road and the San Juan - Ponce expressway (for decoration).
-RING_ROAD = [
-    (-66.08, 18.43), (-66.16, 18.41), (-66.39, 18.44), (-66.72, 18.43),
-    (-66.87, 18.45), (-67.10, 18.41), (-67.13, 18.33), (-67.10, 18.20),
-    (-67.05, 18.08), (-66.85, 18.04), (-66.62, 18.04), (-66.40, 17.99),
-    (-66.25, 17.99), (-66.11, 18.00), (-65.89, 18.05), (-65.83, 18.15),
-    (-65.67, 18.31), (-65.83, 18.38), (-65.96, 18.40),
+# Rivers (from the mountains to the sea) and lakes.
+RIVERS = [
+    [(-66.62, 18.17), (-66.66, 18.24), (-66.67, 18.31), (-66.69, 18.38), (-66.70, 18.48)],  # Grande de Arecibo
+    [(-66.00, 18.14), (-65.98, 18.22), (-65.96, 18.30), (-65.93, 18.37), (-65.88, 18.43)],  # Grande de Loíza
+    [(-66.88, 18.19), (-66.98, 18.23), (-67.08, 18.26), (-67.18, 18.28)],                  # Grande de Añasco
+    [(-66.18, 18.11), (-66.22, 18.22), (-66.23, 18.33), (-66.25, 18.48)],                  # La Plata
+    [(-66.47, 18.20), (-66.50, 18.30), (-66.52, 18.40), (-66.55, 18.49)],                  # Manatí
 ]
-EXPRESSWAY = [(-66.08, 18.43), (-66.04, 18.23), (-66.16, 18.11), (-66.25, 17.99)]
+LAKES = [(-66.67, 18.33, 7), (-66.64, 18.27, 6), (-66.10, 18.07, 6), (-66.23, 18.33, 6),
+         (-66.92, 18.40, 6), (-66.02, 18.30, 5)]
+
+# Coastal ring road and the San Juan - Ponce expressway (PR-52).
+RING_ROAD = [
+    (-66.09, 18.43), (-66.16, 18.41), (-66.39, 18.45), (-66.72, 18.44),
+    (-66.87, 18.46), (-67.12, 18.42), (-67.15, 18.33), (-67.12, 18.20),
+    (-67.07, 18.08), (-66.85, 18.04), (-66.61, 18.03), (-66.40, 17.99),
+    (-66.25, 17.99), (-66.11, 17.99), (-65.89, 18.05), (-65.84, 18.15),
+    (-65.67, 18.31), (-65.83, 18.39), (-65.96, 18.41),
+]
+EXPRESSWAY = [(-66.09, 18.43), (-66.04, 18.23), (-66.16, 18.11), (-66.25, 17.99)]
+# (name, (lon, lat), label side)
 TOWNS = [
-("Carolina", (-65.96, 18.39)),
-    ("Utuado", (-66.70, 18.27)), ("Cayey", (-66.16, 18.11)),
-    ("Yauco", (-66.85, 18.04)), ("Fajardo", (-65.67, 18.33)),
-    ("Vieques", (-65.42, 18.12)), ("Culebra", (-65.29, 18.32)),
-    ("El Yunque", (-65.78, 18.30)),
+    ("Carolina", (-65.96, 18.40), "r"), ("Bayamón", (-66.20, 18.39), "l"),
+    ("Dorado", (-66.27, 18.46), "r"), ("Manatí", (-66.49, 18.43), "r"),
+    ("Isabela", (-67.02, 18.48), "r"),
+    ("Lares", (-66.88, 18.30), "r"), ("Utuado", (-66.70, 18.27), "r"),
+    ("Jayuya", (-66.59, 18.22), "r"), ("Adjuntas", (-66.72, 18.16), "l"),
+    ("Barranquitas", (-66.31, 18.19), "r"), ("Cayey", (-66.16, 18.11), "r"),
+    ("Coamo", (-66.36, 18.08), "r"), ("San Germán", (-67.05, 18.065), "r"),
+    ("Cabo Rojo", (-67.15, 18.00), "r"), ("Yauco", (-66.85, 18.04), "r"),
+    ("Salinas", (-66.29, 17.98), "r"),
+    ("Río Grande", (-65.83, 18.37), "r"), ("Fajardo", (-65.65, 18.33), "l"),
+    ("Vieques", (-65.42, 18.12), "r"), ("Culebra", (-65.29, 18.32), "r"),
+]
+LANDMARKS = [
+    ("Cordillera Central", (-66.80, 18.13)),
+    ("Cerro de Punta", (-66.59, 18.165)),
+    ("El Yunque", (-65.80, 18.31)),
+    ("Bosque Seco de Guánica", (-66.88, 17.985)),
+    ("Caja de Muertos", (-66.52, 17.875)),
 ]
 
 LON_MIN, LON_MAX = -67.34, -65.16
@@ -373,7 +420,7 @@ class MapArt:
     def __init__(self):
         rnd = random.Random(787)  # fixed seed: the map looks the same each run
         self.coast = chaikin([proj(*p) for p in COAST], 3)
-        self.islets = [chaikin([proj(*p) for p in VIEQUES], 3), chaikin([proj(*p) for p in CULEBRA], 3)]
+        self.islets = [chaikin([proj(*p) for p in pts], 3) for pts in (VIEQUES, CULEBRA, CAJA_DE_MUERTOS)]
         polys = [self.coast] + self.islets
 
         s = pygame.Surface((W, H))
@@ -395,20 +442,26 @@ class MapArt:
         # Land mask (slightly inside the beach line)
         mask_surf = pygame.Surface((W, H), pygame.SRCALPHA)
         for p in polys:
-            pygame.draw.polygon(mask_surf, (255, 255, 255, 255), offset_polygon(p, 4))
+            pygame.draw.polygon(mask_surf, (255, 255, 255, 255), offset_polygon(p, 3))
         self.land_mask = pygame.mask.from_surface(mask_surf)
 
-        # Terrain: lowlands, the Cordillera Central, Sierra de Cayey and El Yunque
+        # Terrain: green lowlands, drier south coast, Cordillera Central,
+        # Sierra de Cayey and the Sierra de Luquillo (El Yunque)
         terrain = pygame.Surface((W, H), pygame.SRCALPHA)
         terrain.fill((*LAND, 255))
         for _ in range(140):
             x, y = rnd.randint(0, W), rnd.randint(HEADER_H, H)
             pygame.draw.circle(terrain, (*mix(LAND, (170, 200, 110), rnd.random() * 0.5), 255), (x, y), rnd.randint(8, 26))
-        ridges = [(-67.02 + i * 0.07, 18.17 + 0.03 * math.sin(i * 0.9)) for i in range(13)]
-        ridges += [(-66.13 + i * 0.07, 18.08) for i in range(3)]
+        dry = (178, 186, 112)
+        for i in range(34):
+            lon = -67.18 + i * 0.04
+            x, y = proj(lon, 17.95)
+            pygame.draw.ellipse(terrain, (*mix(dry, LAND, rnd.random() * 0.35), 255), (x - 34, y - 26, 68, 46))
+        ridges = [(-66.98 + i * 0.065, 18.165 + 0.012 * math.sin(i * 1.3)) for i in range(12)]
+        ridges += [(-66.22 + i * 0.07, 18.10 - i * 0.01) for i in range(4)]
         for (lon, lat) in ridges:
             x, y = proj(lon, lat)
-            pygame.draw.ellipse(terrain, (*LAND_DARK, 255), (x - 46, y - 26, 92, 52))
+            pygame.draw.ellipse(terrain, (*LAND_DARK, 255), (x - 44, y - 26, 88, 52))
         for (lon, lat) in ridges:
             x, y = proj(lon, lat)
             pygame.draw.ellipse(terrain, (*FOREST, 255), (x - 26, y - 13, 52, 26))
@@ -424,6 +477,15 @@ class MapArt:
         terrain.blit(mask_surf, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
         s.blit(terrain, (0, 0))
 
+        # Rivers and lakes
+        water = (70, 150, 210)
+        for river in RIVERS:
+            path = chaikin([proj(*p) for p in river], 3, closed=False)
+            pygame.draw.lines(s, water, False, path, 2)
+        for lon, lat, r in LAKES:
+            x, y = proj(lon, lat)
+            pygame.draw.ellipse(s, water, (x - r * 1.4, y - r, r * 2.8, r * 2))
+
         # Mountain peak marks
         for (lon, lat) in ridges[::2]:
             x, y = proj(lon, lat)
@@ -437,17 +499,34 @@ class MapArt:
             pygame.draw.lines(s, ROAD, closed, path, 4)
             self._dashes(s, path + ([path[0]] if closed else []), (226, 176, 52))
 
-        # Towns
-        for name, ll in TOWNS:
+        # Landmarks, then towns
+        for name, ll in LANDMARKS:
+            draw_text(s, name, font(13, True, True), (30, 70, 40), proj(*ll), "center")
+        for name, ll, side in TOWNS:
             x, y = proj(*ll)
             pygame.draw.circle(s, WHITE, (int(x), int(y)), 4)
             pygame.draw.circle(s, INK, (int(x), int(y)), 4, 1)
-            draw_text(s, name, font(12, italic=True), (34, 52, 40), (x + 7, y), "midleft")
+            if side == "l":
+                draw_text(s, name, font(12, italic=True), (34, 52, 40), (x - 7, y), "midright")
+            else:
+                draw_text(s, name, font(12, italic=True), (34, 52, 40), (x + 7, y), "midleft")
 
         # Ocean labels and compass
         draw_text(s, "Océano Atlántico", font(24, italic=True), (190, 222, 245), proj(-66.4, 18.545), "center")
-        draw_text(s, "Mar Caribe", font(24, italic=True), (170, 205, 235), proj(-66.4, 17.88), "center")
+        draw_text(s, "Mar Caribe", font(24, italic=True), (170, 205, 235), proj(-65.85, 17.89), "center")
         draw_compass(s, W - 70, H - FOOTER_H - 70, 26)
+
+        # Inset: Isla de Mona, which lies west of the main island
+        box = pygame.Rect(20, H - FOOTER_H - 132, 170, 118)
+        pygame.draw.rect(s, mix(OCEAN_BOTTOM, OCEAN_TOP, 0.4), box, border_radius=8)
+        pygame.draw.rect(s, (170, 205, 235), box, 1, border_radius=8)
+        mx, my = proj(-67.89, 18.09)
+        mona = chaikin([(x - mx + box.centerx, y - my + box.centery + 4) for x, y in (proj(*p) for p in MONA)], 3)
+        pygame.draw.polygon(s, SHALLOW, offset_polygon(mona, -5))
+        pygame.draw.polygon(s, SAND, mona)
+        pygame.draw.polygon(s, (150, 176, 96), offset_polygon(mona, 3))
+        draw_text(s, "Isla de Mona", font(13, True, True), WHITE, (box.centerx, box.y + 8), "midtop")
+        draw_text(s, "← al oeste", font(11, italic=True), (190, 214, 236), (box.centerx, box.bottom - 6), "midbottom")
 
         self.surface = s
         # Wave sprites (only in open water)
@@ -456,7 +535,7 @@ class MapArt:
             x, y = rnd.randint(20, W - 40), rnd.randint(HEADER_H + 10, H - FOOTER_H - 10)
             near_land = any(self.land_mask.get_at((max(0, min(W - 1, x + dx)), max(0, min(H - 1, y + dy))))
                             for dx in (-30, 0, 30) for dy in (-26, 0, 26))
-            if not near_land:
+            if not near_land and not pygame.Rect(0, H - FOOTER_H - 150, 210, 150).collidepoint(x, y):
                 self.waves.append((x, y, rnd.random() * math.tau))
 
     @staticmethod
@@ -514,15 +593,15 @@ class TitleScene(Scene):
         super().__init__(app)
         self.card = pygame.Rect(0, 0, 640, 430)
         self.card.center = (W // 2, H // 2 + 10)
-        self.start = Button((0, 0, 260, 54), "Start exploring", PR_RED)
+        self.start = Button((0, 0, 260, 54), "Comenzar", PR_RED)
         self.start.rect.midbottom = (self.card.centerx, self.card.bottom - 34)
 
     def handle(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.start.hovered(event.pos):
-            self.app.go(MapScene(self.app))
+            self.app.go(HowToScene(self.app))
         elif event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_KP_ENTER):
-                self.app.go(MapScene(self.app))
+                self.app.go(HowToScene(self.app))
             elif event.key == pygame.K_ESCAPE:
                 self.app.running = False
 
@@ -543,16 +622,81 @@ class TitleScene(Scene):
         self.app.want_hand = self.start.hovered(mouse)
 
 
+class HowToScene(Scene):
+    """'Cómo empezar': step-by-step instructions and controls."""
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.card = pygame.Rect(0, 0, 1080, 620)
+        self.card.center = (W // 2, H // 2)
+        self.go_btn = Button((0, 0, 280, 54), "¡Vamos al mapa!  →", PR_RED)
+        self.go_btn.rect.midbottom = (self.card.centerx, self.card.bottom - 26)
+
+    def handle(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.go_btn.hovered(event.pos):
+            self.app.go(MapScene(self.app))
+        elif event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_KP_ENTER, pygame.K_h):
+                self.app.go(MapScene(self.app))
+            elif event.key == pygame.K_ESCAPE:
+                self.app.go(TitleScene(self.app))
+
+    def draw(self, surf):
+        self.app.art.draw(surf, self.app.t)
+        veil = pygame.Surface((W, H), pygame.SRCALPHA)
+        veil.fill((8, 20, 40, 170))
+        surf.blit(veil, (0, 0))
+        c = self.card
+        shadow_card(surf, c, PAPER, 22, 70)
+        draw_text(surf, "Cómo empezar", font(34, True), NAVY, (c.x + 48, c.y + 30))
+        draw_text(surf, "Siga estos pasos para completar su recorrido por las agencias.", font(16, italic=True),
+                  MUTED, (c.x + 48, c.y + 76))
+
+        # Steps
+        y = c.y + 120
+        col_w = 600
+        for n, (title, text) in enumerate(COURSE["how_to"], start=1):
+            pygame.draw.circle(surf, PR_RED, (c.x + 66, y + 16), 17)
+            draw_text(surf, str(n), font(17, True), WHITE, (c.x + 66, y + 16), "center")
+            draw_text(surf, title, font(18, True), INK, (c.x + 96, y + 2))
+            yy = draw_paragraph(surf, text, font(15), INK, c.x + 96, y + 26, col_w - 60, 2)
+            y = yy + 12
+
+        # Controls
+        kx = c.x + 700
+        panel = pygame.Rect(kx - 24, c.y + 112, c.right - kx - 24, 370)
+        pygame.draw.rect(surf, WHITE, panel, border_radius=14)
+        pygame.draw.rect(surf, (226, 220, 206), panel, 2, border_radius=14)
+        draw_text(surf, "Controles", font(18, True), NAVY, (kx, panel.y + 16))
+        ky = panel.y + 54
+        for keyname, action in COURSE["keys"]:
+            fk = font(13, True)
+            kw = fk.size(keyname)[0] + 18
+            cap = pygame.Rect(kx, ky, kw, 28)
+            pygame.draw.rect(surf, (214, 208, 194), cap.move(0, 3), border_radius=6)
+            pygame.draw.rect(surf, (250, 248, 242), cap, border_radius=6)
+            pygame.draw.rect(surf, (190, 184, 170), cap, 1, border_radius=6)
+            draw_text(surf, keyname, fk, INK, cap.center, "center")
+            draw_text(surf, action, font(14), INK, (kx + 104, ky + 14), "midleft")
+            ky += 42
+
+        mouse = pygame.mouse.get_pos()
+        self.go_btn.draw(surf, mouse)
+        self.app.want_hand = self.go_btn.hovered(mouse)
+
+
 class MapScene(Scene):
     def __init__(self, app):
         super().__init__(app)
         self.points = [proj(*a["lonlat"]) for a in AGENCIES]
         self.hover = None
         self.hover_anim = [0.0] * len(AGENCIES)
-        self.cert_btn = Button((W - 236, HEADER_H + 14, 216, 44), "View certificate", GOLD_DARK, small=True)
-        self.reset_btn = Button((W - 170, H - FOOTER_H + 5, 158, 28), "Reset progress", (150, 160, 175), small=True,
+        self.cert_btn = Button((W - 236, HEADER_H + 14, 216, 44), "Ver certificado", GOLD_DARK, small=True)
+        self.reset_btn = Button((W - 170, H - FOOTER_H + 5, 158, 28), "Reiniciar progreso", (150, 160, 175), small=True,
                                 outline=True)
         self.reset_armed = 0.0
+        self.help_btn = Button((0, H - FOOTER_H + 5, 150, 28), "?  Cómo empezar", (150, 160, 175), small=True,
+                               outline=True)
 
     def all_done(self):
         return len(self.app.progress["completed"]) == len(AGENCIES)
@@ -576,6 +720,9 @@ class MapScene(Scene):
             if self.all_done() and self.cert_btn.hovered(event.pos):
                 self.app.go(CertificateScene(self.app))
                 return
+            if self.help_btn.hovered(event.pos):
+                self.app.go(HowToScene(self.app))
+                return
             if self.reset_btn.hovered(event.pos):
                 if self.reset_armed > 0:
                     self.app.progress = {"completed": {}}
@@ -590,6 +737,8 @@ class MapScene(Scene):
         elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 self.app.go(TitleScene(self.app))
+            elif event.key == pygame.K_h:
+                self.app.go(HowToScene(self.app))
             elif pygame.K_1 <= event.key <= pygame.K_8:
                 self.open(event.key - pygame.K_1)
             elif pygame.K_KP1 <= event.key <= pygame.K_KP8:
@@ -601,9 +750,10 @@ class MapScene(Scene):
             target = 1.0 if i == self.hover else 0.0
             self.hover_anim[i] += (target - self.hover_anim[i]) * min(1, dt * 12)
         self.reset_armed = max(0.0, self.reset_armed - dt)
-        self.reset_btn.label = "Click again to confirm" if self.reset_armed > 0 else "Reset progress"
-        self.reset_btn.rect.w = 200 if self.reset_armed > 0 else 158
+        self.reset_btn.label = "Clic otra vez para confirmar" if self.reset_armed > 0 else "Reiniciar progreso"
+        self.reset_btn.rect.w = 236 if self.reset_armed > 0 else 176
         self.reset_btn.rect.right = W - 12
+        self.help_btn.rect.right = self.reset_btn.rect.x - 10
 
     def draw(self, surf):
         app = self.app
@@ -623,7 +773,7 @@ class MapScene(Scene):
         if self.hover is not None:
             self.draw_tooltip(surf, AGENCIES[self.hover], self.points[self.hover], AGENCIES[self.hover]["id"] in done)
 
-        app.want_hand = (self.hover is not None or self.reset_btn.hovered(mouse)
+        app.want_hand = (self.hover is not None or self.reset_btn.hovered(mouse) or self.help_btn.hovered(mouse)
                          or (self.all_done() and self.cert_btn.hovered(mouse)))
 
     def draw_marker(self, surf, i, ag, completed):
@@ -667,7 +817,7 @@ class MapScene(Scene):
         w = 330
         f_title, f_body = font(17, True), font(14)
         name_lines = wrap(ag["name"], f_title, w - 32)
-        topic_lines = wrap("Learning Department: " + ag["topic"], f_body, w - 32)
+        topic_lines = wrap("Departamento de Aprendizaje: " + ag["topic"], f_body, w - 32)
         h = 106 + len(name_lines) * f_title.get_linesize() + len(topic_lines) * f_body.get_linesize()
         rect = pygame.Rect(0, 0, w, h)
         x, y = pos
@@ -679,7 +829,7 @@ class MapScene(Scene):
         pygame.draw.rect(surf, ag["color"], (rect.x, rect.y, rect.w, 8), border_top_left_radius=14,
                          border_top_right_radius=14)
         yy = rect.y + 18
-        draw_text(surf, ag["spanish"].upper(), font(11, True), ag["color"], (rect.x + 16, yy))
+        draw_text(surf, f"{ag['city'].upper()}, PUERTO RICO", font(11, True), ag["color"], (rect.x + 16, yy))
         yy += 18
         for line in name_lines:
             draw_text(surf, line, f_title, INK, (rect.x + 16, yy))
@@ -691,20 +841,20 @@ class MapScene(Scene):
         yy += 6
         if completed:
             res = self.app.progress["completed"][ag["id"]]
-            status = f"Completed · {res['correct']}/2 correct · +{res['points']} pts"
+            status = f"Completado · {res['correct']}/2 correctas · +{res['points']} pts"
             draw_text(surf, status, font(13, True), GOOD, (rect.x + 16, yy))
         else:
-            draw_text(surf, f"Badge to earn: {ag['badge']}", font(13, True), GOLD_DARK, (rect.x + 16, yy))
+            draw_text(surf, f"Insignia a ganar: {ag['badge']}", font(13, True), GOLD_DARK, (rect.x + 16, yy))
         yy += 24
-        draw_text(surf, "Click to enter  →", font(13, italic=True), MUTED, (rect.x + 16, yy))
+        draw_text(surf, "Haga clic para entrar  →", font(13, italic=True), MUTED, (rect.x + 16, yy))
 
     def draw_header(self, surf):
         app = self.app
         pygame.draw.rect(surf, NAVY, (0, 0, W, HEADER_H))
         pygame.draw.rect(surf, PR_RED, (0, HEADER_H - 4, W, 4))
         draw_pr_flag(surf, 22, 22, 54)
-        draw_text(surf, f"{COURSE['title']}  ·  {COURSE['subtitle']}", font(24, True), WHITE, (92, 16))
-        draw_text(surf, "Select a government building to visit its Learning Department.", font(15),
+        draw_text(surf, f"{COURSE['title']}  ·  Puerto Rico", font(24, True), WHITE, (92, 16))
+        draw_text(surf, "Seleccione un edificio de gobierno para visitar su Departamento de Aprendizaje.", font(15),
                   (190, 206, 230), (92, 50))
         # Stats
         n_done = len(app.progress["completed"])
@@ -713,7 +863,7 @@ class MapScene(Scene):
         draw_text(surf, f"{pts} pts", font(22, True), GOLD, (x0, 14))
         draw_text(surf, level_for(pts), font(13), (190, 206, 230), (x0, 46))
         bx = x0 + 160
-        draw_text(surf, f"Departments visited  {n_done}/{len(AGENCIES)}", font(13, True), WHITE, (bx, 18))
+        draw_text(surf, f"Agencias visitadas  {n_done}/{len(AGENCIES)}", font(13, True), WHITE, (bx, 18))
         bar = pygame.Rect(bx, 42, 240, 12)
         pygame.draw.rect(surf, NAVY_2, bar, border_radius=6)
         if n_done:
@@ -724,9 +874,10 @@ class MapScene(Scene):
 
     def draw_footer(self, surf, mouse):
         pygame.draw.rect(surf, (10, 26, 50), (0, H - FOOTER_H, W, FOOTER_H))
-        draw_text(surf, "Hover a building to preview  ·  Click or press 1-8 to enter  ·  Esc: title screen",
+        draw_text(surf, "Señale un edificio para ver la agencia  ·  Clic o teclas 1-8 para entrar  ·  H: instrucciones  ·  Esc: portada",
                   font(13), (170, 186, 210), (16, H - FOOTER_H / 2), "midleft")
         self.reset_btn.draw(surf, mouse)
+        self.help_btn.draw(surf, mouse)
 
 
 class DepartmentScene(Scene):
@@ -746,12 +897,12 @@ class DepartmentScene(Scene):
         self.step_t = 0.0
         self.awarded = None
         col = agency["color"]
-        self.back_btn = Button((24, 20, 150, 40), "←  Back to map", WHITE, outline=True, small=True)
+        self.back_btn = Button((24, 20, 176, 40), "←  Volver al mapa", WHITE, outline=True, small=True)
         r = self.RIGHT
-        self.next_btn = Button((r.right - 200, r.bottom - 76, 170, 48), "Next  →", col)
-        self.prev_btn = Button((r.x + 30, r.bottom - 76, 150, 48), "←  Previous", col, outline=True)
-        self.map_btn = Button((r.centerx + 10, r.bottom - 92, 230, 52), "Return to map", col)
-        self.again_btn = Button((r.centerx - 240, r.bottom - 92, 230, 52), "Review again", col, outline=True)
+        self.next_btn = Button((r.right - 200, r.bottom - 76, 170, 48), "Siguiente  →", col)
+        self.prev_btn = Button((r.x + 30, r.bottom - 76, 150, 48), "←  Anterior", col, outline=True)
+        self.map_btn = Button((r.centerx + 10, r.bottom - 92, 230, 52), "Volver al mapa", col)
+        self.again_btn = Button((r.centerx - 240, r.bottom - 92, 230, 52), "Repasar otra vez", col, outline=True)
         self.option_rects = []
 
     # ── state helpers ──
@@ -840,8 +991,8 @@ class DepartmentScene(Scene):
                          border_radius=10)
         pygame.draw.rect(surf, WHITE, self.back_btn.rect, 2, border_radius=10)
         draw_text(surf, self.back_btn.label, font(15, True), WHITE, self.back_btn.rect.center, "center")
-        draw_text(surf, "LEARNING DEPARTMENT", font(13, True), mix(col, WHITE, 0.7), (200, 18))
-        draw_text(surf, ag["spanish"], font(26, True), WHITE, (200, 36))
+        draw_text(surf, "DEPARTAMENTO DE APRENDIZAJE", font(13, True), mix(col, WHITE, 0.7), (222, 18))
+        draw_text(surf, ag["name"], font(26, True), WHITE, (222, 36))
         self.draw_step_dots(surf)
 
         self.draw_left_panel(surf)
@@ -864,7 +1015,7 @@ class DepartmentScene(Scene):
                 self.prev_btn.draw(surf, mouse)
                 hand |= self.prev_btn.hovered(mouse)
             if self.can_next():
-                self.next_btn.label = "Finish" if self.steps[self.idx + 1][0] == "done" else "Next  →"
+                self.next_btn.label = "Terminar" if self.steps[self.idx + 1][0] == "done" else "Siguiente  →"
                 self.next_btn.draw(surf, mouse)
                 hand |= self.next_btn.hovered(mouse)
             if kind == "quiz" and i not in self.answers:
@@ -907,21 +1058,21 @@ class DepartmentScene(Scene):
         draw_building(surf, L.centerx, L.y + 104, 2.4, col)
         y = L.y + 220
         y = draw_paragraph(surf, ag["name"], font(21, True), INK, L.x + 24, y, L.w - 48, 2)
-        draw_text(surf, ag["spanish"], font(15, italic=True), MUTED, (L.x + 24, y + 2))
+        draw_text(surf, "Agencia de gobierno simulada", font(15, italic=True), MUTED, (L.x + 24, y + 2))
         y += 34
         draw_pin(surf, L.x + 32, y + 12, 1.3, col)
         draw_text(surf, f"{ag['city']}, Puerto Rico", font(15), INK, (L.x + 48, y + 2))
         y += 40
         pygame.draw.line(surf, (230, 226, 216), (L.x + 24, y), (L.right - 24, y), 2)
         y += 16
-        draw_text(surf, "TOPIC", font(12, True), col, (L.x + 24, y))
+        draw_text(surf, "TEMA", font(12, True), col, (L.x + 24, y))
         y = draw_paragraph(surf, ag["topic"], font(17, True), INK, L.x + 24, y + 18, L.w - 48, 2)
         y += 12
-        draw_text(surf, "BADGE", font(12, True), col, (L.x + 24, y))
+        draw_text(surf, "INSIGNIA", font(12, True), col, (L.x + 24, y))
         earned = ag["id"] in self.app.progress["completed"]
         draw_medal(surf, L.x + 44, y + 42, 17, col, earned)
         draw_text(surf, ag["badge"], font(16, True), INK, (L.x + 74, y + 26))
-        draw_text(surf, "Earned!" if earned else "Complete the department to earn it",
+        draw_text(surf, "¡Ganada!" if earned else "Complete el departamento para ganarla",
                   font(12), GOOD if earned else MUTED, (L.x + 74, y + 48))
         self.app.simulation_note(surf, L.x + 24, L.bottom - 44, L.w - 48)
 
@@ -929,7 +1080,7 @@ class DepartmentScene(Scene):
         ag, R = self.ag, self.RIGHT
         lesson = ag["lessons"][i]
         x, y = R.x + 48 + off, R.y + 44
-        draw_text(surf, f"LESSON {i + 1} OF {len(ag['lessons'])}", font(14, True), ag["color"], (x, y))
+        draw_text(surf, f"LECCIÓN {i + 1} DE {len(ag['lessons'])}", font(14, True), ag["color"], (x, y))
         y = draw_paragraph(surf, lesson["title"], font(34, True), INK, x, y + 28, R.w - 96, 2)
         pygame.draw.rect(surf, ag["color"], (x, y + 10, 64, 5), border_radius=3)
         y = draw_paragraph(surf, lesson["text"], font(20), INK, x, y + 40, R.w - 96, 8)
@@ -939,14 +1090,14 @@ class DepartmentScene(Scene):
             pygame.draw.rect(surf, mix(ag["color"], WHITE, 0.9), box, border_radius=12)
             pygame.draw.rect(surf, ag["color"], (box.x, box.y, 6, box.h), border_top_left_radius=12,
                              border_bottom_left_radius=12)
-            draw_text(surf, "KEY TAKEAWAY", font(12, True), ag["color"], (box.x + 26, box.y + 14))
+            draw_text(surf, "PUNTO CLAVE", font(12, True), ag["color"], (box.x + 26, box.y + 14))
             draw_paragraph(surf, lesson["tip"], font(17, italic=True), INK, box.x + 26, box.y + 34, box.w - 60, 4)
 
     def draw_quiz(self, surf, qi, off, mouse):
         ag, R = self.ag, self.RIGHT
         q = ag["quiz"][qi]
         x, y = R.x + 48 + off, R.y + 36
-        draw_text(surf, f"KNOWLEDGE CHECK {qi + 1} OF {len(ag['quiz'])}", font(14, True), ag["color"], (x, y))
+        draw_text(surf, f"PREGUNTA DE REPASO {qi + 1} DE {len(ag['quiz'])}", font(14, True), ag["color"], (x, y))
         y = draw_paragraph(surf, q["q"], font(23, True), INK, x, y + 26, R.w - 96, 4) + 8
         chosen = self.answers.get(qi)
         fo = font(17)
@@ -984,11 +1135,11 @@ class DepartmentScene(Scene):
             fb_h = paragraph_height(q["feedback"], font(15), fb_w - 36, 2) + 40
             box = pygame.Rect(x, y + 4, fb_w, fb_h)
             pygame.draw.rect(surf, GOOD_BG if right else BAD_BG, box, border_radius=12)
-            draw_text(surf, "Correct!" if right else "Not quite.", font(16, True), GOOD if right else BAD,
+            draw_text(surf, "¡Correcto!" if right else "No exactamente.", font(16, True), GOOD if right else BAD,
                       (box.x + 18, box.y + 10))
             draw_paragraph(surf, q["feedback"], font(15), INK, box.x + 18, box.y + 32, box.w - 36, 2)
         else:
-            draw_text(surf, "Select an answer (or press 1-4).", font(14, italic=True), MUTED, (x, R.bottom - 58))
+            draw_text(surf, "Seleccione una respuesta (o presione 1-4).", font(14, italic=True), MUTED, (x, R.bottom - 58))
 
     def draw_done(self, surf, mouse):
         ag, R = self.ag, self.RIGHT
@@ -1002,31 +1153,31 @@ class DepartmentScene(Scene):
             p2 = (R.centerx + math.cos(a) * 120, R.y + 150 + math.sin(a) * 120)
             pygame.draw.line(surf, mix(GOLD, WHITE, 0.55), p1, p2, 4)
         draw_medal(surf, R.centerx, R.y + 140, r, ag["color"], True)
-        draw_text(surf, "Department complete!", font(34, True), INK, (R.centerx, R.y + 270), "midtop")
-        draw_text(surf, f"You earned the  “{ag['badge']}”  badge", font(20), ag["color"], (R.centerx, R.y + 318),
+        draw_text(surf, "¡Departamento completado!", font(34, True), INK, (R.centerx, R.y + 270), "midtop")
+        draw_text(surf, f"Ganó la insignia  “{ag['badge']}”", font(20), ag["color"], (R.centerx, R.y + 318),
                   "midtop")
-        draw_text(surf, f"Knowledge check: {correct} of {len(ag['quiz'])} correct   ·   +{points} points",
+        draw_text(surf, f"Repaso: {correct} de {len(ag['quiz'])} correctas   ·   +{points} puntos",
                   font(18, True), INK, (R.centerx, R.y + 356), "midtop")
         if prev and prev["points"] >= points:
-            note = f"Your best result here is still saved ({prev['points']} points)."
+            note = f"Su mejor resultado aquí sigue guardado ({prev['points']} puntos)."
         elif correct < len(ag["quiz"]):
-            note = "Choose Review again to try for a perfect score."
+            note = "Elija Repasar otra vez para intentar una puntuación perfecta."
         else:
-            note = "Perfect score. Head back to the map to visit another agency."
+            note = "¡Puntuación perfecta! Vuelva al mapa para visitar otra agencia."
         draw_text(surf, note, font(15, italic=True), MUTED, (R.centerx, R.y + 392), "midtop")
         n_done = len(self.app.progress["completed"])
         if n_done == len(AGENCIES):
-            draw_text(surf, "All departments visited: your certificate is ready on the map!", font(16, True),
+            draw_text(surf, "¡Visitó todas las agencias! Su certificado está listo en el mapa.", font(16, True),
                       GOLD_DARK, (R.centerx, R.y + 424), "midtop")
         else:
-            draw_text(surf, f"Departments visited: {n_done} of {len(AGENCIES)}", font(16, True), MUTED,
+            draw_text(surf, f"Agencias visitadas: {n_done} de {len(AGENCIES)}", font(16, True), MUTED,
                       (R.centerx, R.y + 424), "midtop")
 
 
 class CertificateScene(Scene):
     def __init__(self, app):
         super().__init__(app)
-        self.back = Button((W // 2 - 110, H - 92, 220, 50), "Back to map", GOLD_DARK)
+        self.back = Button((W // 2 - 110, H - 92, 220, 50), "Volver al mapa", GOLD_DARK)
 
     def handle(self, event):
         if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.back.hovered(event.pos)) or \
@@ -1043,13 +1194,13 @@ class CertificateScene(Scene):
         pygame.draw.rect(surf, GOLD_DARK, card.inflate(-24, -24), 3, border_radius=4)
         pygame.draw.rect(surf, GOLD, card.inflate(-36, -36), 1, border_radius=4)
         draw_pr_flag(surf, card.centerx - 30, card.y + 40, 60)
-        draw_text(surf, "CERTIFICATE OF COMPLETION", font(16, True), GOLD_DARK, (card.centerx, card.y + 96), "midtop")
+        draw_text(surf, "CERTIFICADO DE FINALIZACIÓN", font(16, True), GOLD_DARK, (card.centerx, card.y + 96), "midtop")
         draw_text(surf, COURSE["title"], font(42, True), NAVY, (card.centerx, card.y + 124), "midtop")
         draw_text(surf, COURSE["subtitle"], font(22, True), PR_RED, (card.centerx, card.y + 178), "midtop")
         pts = total_points(self.app.progress)
-        draw_text(surf, "has been completed. All eight Learning Departments visited.", font(18, italic=True), INK,
+        draw_text(surf, "Completado: se visitaron los ocho Departamentos de Aprendizaje.", font(18, italic=True), INK,
                   (card.centerx, card.y + 220), "midtop")
-        draw_text(surf, f"{pts} / {MAX_POINTS} points   ·   Level: {level_for(pts)}", font(20, True), INK,
+        draw_text(surf, f"{pts} / {MAX_POINTS} puntos   ·   Nivel: {level_for(pts)}", font(20, True), INK,
                   (card.centerx, card.y + 256), "midtop")
         # Badges
         cols = 4
@@ -1084,7 +1235,7 @@ class App:
         self.fade = 1.0
 
     def simulation_note(self, surf, x, y, width):
-        draw_paragraph(surf, "Training simulation. Follow your own agency's policies and procedures.",
+        draw_paragraph(surf, "Simulación de adiestramiento. Siga las políticas y procedimientos de su agencia.",
                        font(11, italic=True), MUTED, x, y, width, 1)
 
     def set_cursor(self):

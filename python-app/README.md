@@ -1,47 +1,101 @@
-# Compliance Route 101: Puerto Rico Agency Tour (Python)
+# Ruta de Cumplimiento 101: Recorrido por las agencias de Puerto Rico (Python)
 
-An interactive desktop version of the course. A map of Puerto Rico shows eight
-simulated government agencies. Click a building to enter that agency's
-**Learning Department**: three short lessons, a two-question knowledge check,
-and a badge. Visit all eight to unlock the certificate.
+Versión interactiva de escritorio del curso. Un mapa de Puerto Rico muestra
+ocho agencias de gobierno simuladas. Haga clic en un edificio para entrar al
+**Departamento de Aprendizaje** de esa agencia: tres lecciones cortas, dos
+preguntas de repaso y una insignia. Visite las ocho para obtener el
+certificado.
 
-![Map](screenshots/map.png)
-![Learning Department](screenshots/learning-department.png)
+![Mapa](screenshots/map.png)
+![Departamento de Aprendizaje](screenshots/learning-department.png)
 
-## Run it
+## Cómo empezar
+
+### 1. Instale Python (una sola vez)
+- **Windows:** descargue Python 3 desde <https://www.python.org/downloads/>.
+  Durante la instalación, marque la casilla **"Add Python to PATH"**.
+- **Mac:** descargue Python 3 desde <https://www.python.org/downloads/>.
+- Para confirmar, abra una terminal (en Windows: *Símbolo del sistema* o
+  *PowerShell*; en Mac: *Terminal*) y escriba:
+  ```bash
+  python --version
+  ```
+  En Mac, si no funciona, use `python3` en lugar de `python` en todos los pasos.
+
+### 2. Descargue el proyecto
+En GitHub, presione **Code → Download ZIP** y descomprima el archivo, o use:
 ```bash
-cd python-app
+git clone https://github.com/TSAElearning/Compliance-101.git
+```
+
+### 3. Instale pygame (una sola vez)
+Desde la terminal, entre a la carpeta `python-app` e instale la dependencia:
+```bash
+cd Compliance-101/python-app
 pip install -r requirements.txt
+```
+(En Mac: `pip3 install -r requirements.txt`.)
+
+### 4. Abra la aplicación
+```bash
 python pr_compliance_map.py
 ```
-Requires Python 3.9+ on Windows, macOS or Linux.
+(En Mac: `python3 pr_compliance_map.py`.)
 
-## Agencies on the map
-| # | Agency | City | Learning Department topic |
-|---|--------|------|---------------------------|
-| 1 | Departamento de Hacienda | San Juan | Financial integrity & accurate records |
-| 2 | Oficina de Ética Gubernamental | Caguas | Conflicts of interest |
-| 3 | Departamento de Salud | Ponce | Privacy & confidential information |
-| 4 | Departamento de Educación | Mayagüez | Gifts, favors & hospitality |
-| 5 | Departamento de Justicia | Arecibo | Speaking up & non-retaliation |
-| 6 | Departamento del Trabajo y Recursos Humanos | Humacao | Respectful & safe workplace |
-| 7 | Oficina del Contralor | Aguadilla | Procurement & anti-corruption |
-| 8 | Servicio de Innovación y Tecnología | Guayama | Cybersecurity & data protection |
+### 5. Dentro de la aplicación
+1. En la portada, presione **Comenzar**.
+2. Lea la pantalla **Cómo empezar** y presione **¡Vamos al mapa!**
+3. Señale un edificio para ver la agencia y haga clic para entrar.
+4. Lea las 3 lecciones y conteste las 2 preguntas de repaso.
+5. Gane la insignia y regrese al mapa. Complete las ocho agencias, en el orden
+   que prefiera, para ver su certificado.
 
-## Controls
-- **Mouse**: hover a building to preview it, click to enter
-- **1-8**: open an agency from the map
-- **Enter / →**: next step, **←**: previous step, **1-4**: answer a question
-- **Esc**: go back (department → map → title → quit)
+Puede volver a ver las instrucciones en cualquier momento con el botón
+**Cómo empezar** del mapa o con la tecla **H**.
 
-## Editing content
-All text, questions, answers, badges, map positions and colors are in
-`agencies.py`. Add or change an agency there; the map picks it up
-automatically (number keys cover the first eight).
+![Cómo empezar](screenshots/como-empezar.png)
 
-Progress and points are saved to `progress.json` next to the script. Use
-**Reset progress** on the map, or delete the file, to start over.
+## Agencias en el mapa
+| # | Agencia | Ciudad | Tema del Departamento de Aprendizaje |
+|---|---------|--------|--------------------------------------|
+| 1 | Departamento de Hacienda | San Juan | Integridad financiera y registros exactos |
+| 2 | Oficina de Ética Gubernamental | Caguas | Conflictos de interés |
+| 3 | Departamento de Salud | Ponce | Privacidad e información confidencial |
+| 4 | Departamento de Educación | Mayagüez | Regalos, favores y atenciones |
+| 5 | Departamento de Justicia | Arecibo | Alzar la voz y no represalias |
+| 6 | Departamento del Trabajo y Recursos Humanos | Humacao | Lugar de trabajo respetuoso y seguro |
+| 7 | Oficina del Contralor | Aguadilla | Compras y anticorrupción |
+| 8 | Servicio de Innovación y Tecnología | Guayama | Ciberseguridad y protección de datos |
 
-> Production note: this is a training simulation. Scenarios, policies,
-> reporting channels and answers should be reviewed and approved by
-> subject-matter experts before release.
+## Controles
+| Tecla | Acción |
+|-------|--------|
+| Ratón | señalar y hacer clic en edificios y botones |
+| 1 - 8 | abrir una agencia desde el mapa |
+| Enter / → | siguiente paso |
+| ← | paso anterior |
+| 1 - 4 | contestar una pregunta de repaso |
+| H | ver las instrucciones |
+| Esc | regresar (departamento → mapa → portada → salir) |
+
+## Editar el contenido
+Todos los textos, preguntas, respuestas, insignias, posiciones en el mapa y
+colores están en `agencies.py`. Si cambia o añade una agencia allí, el mapa la
+muestra automáticamente (las teclas numéricas cubren las primeras ocho).
+
+El progreso y los puntos se guardan en `progress.json`, junto a la
+aplicación. Para empezar de nuevo, use **Reiniciar progreso** en el mapa o
+borre ese archivo.
+
+## Problemas comunes
+- **"python no se reconoce como comando"** (Windows): reinstale Python y
+  marque **"Add Python to PATH"**, o use `py pr_compliance_map.py`.
+- **"No module named pygame"**: repita el paso 3 con el mismo comando de
+  Python que usa para abrir la aplicación (por ejemplo,
+  `python -m pip install pygame`).
+- **La ventana no cabe en la pantalla**: puede cambiar su tamaño; el
+  contenido se ajusta.
+
+> Nota de producción: esta es una simulación de adiestramiento. Los
+> escenarios, políticas, canales de reporte y respuestas deben ser revisados
+> y aprobados por expertos en la materia antes de publicarse.
