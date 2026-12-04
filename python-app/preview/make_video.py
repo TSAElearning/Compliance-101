@@ -7,6 +7,9 @@ Uso (requiere pygame y ffmpeg; para la voz, también edge-tts e internet):
     python preview/make_video.py --voz      # genera la voz y el video con audio
     python preview/make_video.py            # usa las grabaciones que ya estén en preview/voz/
 
+Resultado: preview/walkthrough.mp4 (1280x760) y el video final
+preview/ruta-de-cumplimiento-101.mp4 (1920x1080, H.264 + AAC).
+
 El guion de la voz está en preview/narracion.py. Cada toma dura lo que dura
 su línea de voz. Si falta el audio de una línea, se calcula una duración
 aproximada y esa línea queda en silencio.
@@ -438,6 +441,16 @@ with wave.open(audio_tmp, "wb") as wf:
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", VIDEO_TMP, "-i", audio_tmp, "-c:v", "copy", "-c:a", "aac",
                 "-b:a", "160k", "-af", "loudnorm=I=-16:TP=-1.5", "-shortest", "-movflags", "+faststart", args.salida],
                check=True)
+
+# Final delivery file: 1920x1080 (16:9), H.264 + AAC, ready for web, LMS or presentations.
+FINAL = os.path.join(os.path.dirname(os.path.abspath(args.salida)), "ruta-de-cumplimiento-101.mp4")
+subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", args.salida, "-vf",
+                "scale=1819:1080:flags=lanczos,pad=1920:1080:(ow-iw)/2:0:color=0x0e2242,setsar=1,format=yuv420p",
+                "-r", "30", "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-preset", "slow", "-crf", "18",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart",
+                "-metadata", "title=Ruta de Cumplimiento 101 - Recorrido por las agencias de Puerto Rico",
+                "-metadata", "language=spa", FINAL], check=True)
+print("video final:", FINAL)
 
 # Script with timecodes (useful for recording the voice yourself)
 with open(os.path.join(HERE, "guion_voz.txt"), "w", encoding="utf-8") as fh:

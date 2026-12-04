@@ -6,7 +6,7 @@ ocho agencias de gobierno simuladas. Haga clic en un edificio para entrar al
 preguntas de repaso y una insignia. Visite las ocho para obtener el
 certificado.
 
-▶️ [Ver el video del recorrido](preview/walkthrough.mp4) (con capítulos, transiciones y acercamientos).
+▶️ [Ver el video final](preview/ruta-de-cumplimiento-101.mp4) (MP4 1920×1080, con capítulos, transiciones y acercamientos).
 
 ### Video con voz (voz masculina puertorriqueña)
 El guion de la voz está en `preview/narracion.py` y usa la voz
