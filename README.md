@@ -17,3 +17,8 @@ A map-based, gamified Compliance 101 eLearning course (HTML, CSS and JavaScript)
 Learner progress is saved in each learner's browser.
 
 > Production note: the scenario, terminology, policies, reporting channels and assessment answers should be reviewed and approved by PRCI before release.
+
+## Python edition: Puerto Rico Agency Tour
+`python-app/` contains an interactive desktop version built with pygame: a map
+of Puerto Rico with eight simulated government agencies, each opening its own
+Learning Department. See [`python-app/README.md`](python-app/README.md).
