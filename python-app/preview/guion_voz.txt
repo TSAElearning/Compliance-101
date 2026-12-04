@@ -1,0 +1,35 @@
+Guion de voz con tiempos (minuto:segundo). Grabe cada línea como preview/voz/<id>.mp3
+
+[0:00.4]  intro  ¡Saludos! Bienvenidos a la Ruta de Cumplimiento ciento uno: un recorrido por las agencias de Puerto Rico.
+[0:03.4]  ch1    Capítulo uno: la portada.
+[0:06.4]  c1a    Aquí arranca todo. La portada te presenta el curso y lo que vas a lograr.
+[0:13.2]  c1b    Para empezar, dale a «Comenzar».
+[0:16.6]  ch2    Capítulo dos: cómo empezar.
+[0:19.6]  c2a    Antes de salir a la carretera, la aplicación te explica en cinco pasos cómo completar el recorrido.
+[0:27.3]  c2b    Y aquí tienes los controles, por si prefieres usar el teclado.
+[0:32.4]  c2c    Cuando estés listo, dale a «¡Vamos al mapa!».
+[0:36.4]  ch3    Capítulo tres: el mapa de Puerto Rico.
+[0:40.6]  c3a    Esta es nuestra isla. Cada edificio representa una agencia de gobierno, en un pueblo distinto.
+[0:47.5]  c3b    Pasa el ratón por encima de un edificio y verás la agencia, su tema y la insignia que te puedes ganar.
+[0:56.7]  c3c    El mapa tiene de todo: los ríos, los lagos, la Cordillera Central y nuestros pueblos.
+[1:03.5]  c3d    Y no nos olvidamos de Isla de Mona, que aparece aquí en su recuadro.
+[1:10.0]  c3e    Aquí arriba vas a ver tus puntos, tu nivel y cuántas agencias has visitado.
+[1:16.4]  c3f    Vamos a empezar por el Departamento de Hacienda, en San Juan.
+[1:22.4]  ch4    Capítulo cuatro: el Departamento de Aprendizaje.
+[1:26.2]  c4a    Cada agencia tiene su propio Departamento de Aprendizaje, con un tema distinto.
+[1:31.9]  c4b    Lee la lección con calma…
+[1:34.4]  c4c    …y fíjate en el punto clave, que resume la idea principal.
+[1:39.7]  c4d    Estos circulitos de arriba te dicen por dónde vas.
+[1:44.1]  c4e    Para seguir, dale a «Siguiente».
+[1:50.2]  ch5    Capítulo cinco: preguntas de repaso.
+[1:53.6]  c5a    Ahora, a practicar. Lee la situación y escoge la mejor respuesta.
+[1:59.6]  c5b    ¡Correcto! Y enseguida te explica por qué.
+[2:07.0]  c5c    Y si te equivocas, no pasa nada: te enseña la respuesta correcta y la razón.
+[2:15.9]  ch6    Capítulo seis: insignias y puntos.
+[2:19.6]  c6a    ¡Wepa! Completaste la agencia y te ganaste su insignia.
+[2:24.0]  c6b    Tus puntos se guardan automáticamente.
+[2:28.3]  c6c    Y en el mapa, la agencia completada aparece con su marca verde.
+[2:34.6]  ch7    Capítulo siete: el certificado.
+[2:37.6]  c7a    Cuando completes las ocho agencias, en el orden que quieras, se desbloquea tu certificado.
+[2:45.0]  c7b    Ahí aparecen tus puntos, tu nivel y las ocho insignias que te ganaste.
+[2:52.8]  outro  ¡Y eso es todo! Ahora te toca a ti. Dale la vuelta a la isla y gánate tu certificado. ¡Nos vemos en la ruta!

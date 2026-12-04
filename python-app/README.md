@@ -1,4 +1,4 @@
-# Ruta de Cumplimiento 101: Recorrido por las agencias de Puerto Rico (Python)
+# Ruta de Cumplimiento 101: Recorrido por las agencias de Puerto Rico
 
 Versión interactiva de escritorio del curso. Un mapa de Puerto Rico muestra
 ocho agencias de gobierno simuladas. Haga clic en un edificio para entrar al
@@ -6,8 +6,20 @@ ocho agencias de gobierno simuladas. Haga clic en un edificio para entrar al
 preguntas de repaso y una insignia. Visite las ocho para obtener el
 certificado.
 
-▶️ [Ver el video del recorrido](preview/walkthrough.mp4) (2 minutos, con capítulos, acercamientos y subtítulos).
-Para volver a generarlo después de cambiar el contenido: `python preview/make_video.py` (requiere ffmpeg).
+▶️ [Ver el video del recorrido](preview/walkthrough.mp4) (con capítulos, transiciones y acercamientos).
+
+### Video con voz (voz masculina puertorriqueña)
+El guion de la voz está en `preview/narracion.py` y usa la voz
+`es-PR-VictorNeural` (masculina, de Puerto Rico). Para generar la voz y el
+video, en una computadora con internet:
+```bash
+pip install pygame edge-tts
+python preview/make_video.py --voz
+```
+Cada toma del video dura lo que dura su línea de voz. Si prefiere un
+locutor real, grabe cada línea como `preview/voz/<id>.mp3` siguiendo
+`preview/guion_voz.txt` (tiene los tiempos) y ejecute
+`python preview/make_video.py` sin `--voz`. Requiere ffmpeg.
 
 ![Mapa](screenshots/map.png)
 ![Departamento de Aprendizaje](screenshots/learning-department.png)
