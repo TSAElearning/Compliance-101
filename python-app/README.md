@@ -6,6 +6,8 @@ ocho agencias de gobierno simuladas. Haga clic en un edificio para entrar al
 preguntas de repaso y una insignia. Visite las ocho para obtener el
 certificado.
 
+▶️ [Ver el video del recorrido](preview/walkthrough.mp4) (1 minuto)
+
 ![Mapa](screenshots/map.png)
 ![Departamento de Aprendizaje](screenshots/learning-department.png)
 

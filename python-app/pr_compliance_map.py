@@ -1139,7 +1139,7 @@ class DepartmentScene(Scene):
                       (box.x + 18, box.y + 10))
             draw_paragraph(surf, q["feedback"], font(15), INK, box.x + 18, box.y + 32, box.w - 36, 2)
         else:
-            draw_text(surf, "Seleccione una respuesta (o presione 1-4).", font(14, italic=True), MUTED, (x, R.bottom - 58))
+            draw_text(surf, "Seleccione una respuesta (o presione 1-4).", font(14, italic=True), MUTED, (x, y + 4))
 
     def draw_done(self, surf, mouse):
         ag, R = self.ag, self.RIGHT
