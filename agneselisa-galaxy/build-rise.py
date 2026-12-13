@@ -11,12 +11,16 @@ buf = io.BytesIO(); im.save(buf, 'WEBP', quality=82)
 portrait = 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
 cdn = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
 assert cdn in html and 'src="portrait.png"' in html
-# Rise's Code block sizes its frame to the page's own height, so give the page a fixed
-# height and anchor every layer to the page instead of the window.
-fit = "html,body{height:100%;margin:0}"
-assert fit in html and html.count('position:fixed') >= 9
-html = html.replace(fit, "html{overflow:hidden}html,body{margin:0}body{position:relative;height:640px;overflow:hidden}@media(max-width:760px){body{height:720px}}")
+# Rise's Code block sizes its frame from the page's content. Wrap everything in one
+# in-flow box with a real height (640px desktop, 720px phones) and anchor every layer
+# to that box, so any way of measuring the page gives the full height.
+assert html.count('position:fixed') >= 9 and '<body>\n' in html
 html = html.replace('position:fixed', 'position:absolute')
+html = html.replace('html,body{height:100%;margin:0}', 'html,body{margin:0;height:auto}')
+html = html.replace('</style>', '#stage{position:relative;display:block;width:100%;height:640px;overflow:hidden;background:var(--bg)}'
+                    '@media(max-width:760px){#stage{height:720px}}body{overflow:visible!important}</style>', 1)
+html = html.replace('<body>\n', '<body>\n<div id="stage">\n', 1)
+html = html.replace(cdn, '</div>\n' + cdn, 1)
 html = html.replace(cdn, '<script>' + three + '</script>').replace('src="portrait.png"', f'src="{portrait}"')
 out = here / 'rise/agneselisa-galaxy-rise.html'; out.write_text(html)
 print(out, f'{out.stat().st_size/1024:.0f} KB')
