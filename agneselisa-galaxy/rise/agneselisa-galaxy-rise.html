@@ -60,12 +60,13 @@ body.flat #zoom{display:none}
 @media(max-width:760px){body.focused #zoom{display:none}#prog span{display:none}}
 @media(max-height:640px){#intro{top:64px}#intro h1{font-size:28px;margin-bottom:8px}#intro p{font-size:15px;margin-bottom:10px}#intro .tag{margin-bottom:4px}#panel{top:64px;bottom:72px}#hint,#zoom{bottom:72px}header{padding-block:8px}}
 @media(max-height:520px){#intro p:not(.tag){display:none}}
+@media(max-width:1199px){#intro{width:calc(100% - 32px)}#intro p:not(.tag){display:none}#intro h1{font-size:28px;margin-bottom:12px}#intro .btn{min-height:44px;padding:8px 14px;font-size:14px}#hint{display:none}}
 
 /* labels */
 #labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .lbl{position:absolute;left:0;top:0;pointer-events:auto;background:rgba(10,7,16,.55);border:1px solid transparent;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--ink);transform:translate(-50%,0);will-change:transform;transition:background .2s,border-color .2s,opacity .3s}
 .lbl:hover,.lbl.on{background:rgba(251,36,124,.9);border-color:#fff3}
-.lbl.sun{font:600 14px Sora,sans-serif;background:none;color:#fff;text-shadow:0 1px 8px #000}
+.lbl.sun{font:600 14px Sora,sans-serif;background:none;color:#fff;text-shadow:0 1px 8px #000;pointer-events:none}
 .lbl.hide{opacity:0;pointer-events:none}
 body.focused .lbl:not(.on){opacity:.55}
 body.focused .lbl.sun{opacity:0;pointer-events:none}
@@ -383,7 +384,7 @@ function start3D(){
     const m=new THREE.Mesh(new THREE.SphereGeometry(p.size,48,24),new THREE.MeshStandardMaterial({map:planetTex(p),roughness:.85,metalness:0}));
     m.rotation.z=.25*(i%2?1:-1);g.add(m);p.m=m;
     const at=sprite(glowTex('rgba(255,255,255,.0)',p.color),p.size*3.2,.35);g.add(at);
-    const hit=new THREE.Mesh(new THREE.SphereGeometry(Math.max(p.size*1.6,2.6),12,8),new THREE.MeshBasicMaterial({visible:false}));hit.userData.i=i;g.add(hit);hits.push(hit);
+    const hit=new THREE.Mesh(new THREE.SphereGeometry(Math.max(p.size*1.4,2.2),12,8),new THREE.MeshBasicMaterial({visible:false}));hit.userData.i=i;g.add(hit);hits.push(hit);
     if(p.ring){const rg=new THREE.Mesh(new THREE.RingGeometry(p.size*1.45,p.size*2.4,96),new THREE.MeshBasicMaterial({color:0xe0a82e,side:THREE.DoubleSide,transparent:true,opacity:.55}));rg.rotation.x=1.2;rg.rotation.y=.3;g.add(rg);
       const r2=new THREE.Mesh(new THREE.RingGeometry(p.size*2.5,p.size*2.75,96),new THREE.MeshBasicMaterial({color:0xff83bb,side:THREE.DoubleSide,transparent:true,opacity:.45}));r2.rotation.copy(rg.rotation);g.add(r2)}
     p.moons=[...Array(p.moons)].map((_,k)=>{const mm=new THREE.Mesh(new THREE.SphereGeometry(p.size*.16+.08,16,12),new THREE.MeshStandardMaterial({color:k%2?0xf3eee8:new THREE.Color(p.color).lerp(new THREE.Color('#ffffff'),.5),roughness:.9}));g.add(mm);return {mm,d:p.size*1.9+k*.55,a:k*1.7,s:.9-k*.08,t:(k%3-1)*.4}});
@@ -394,17 +395,23 @@ function start3D(){
   const tgt=new THREE.Vector3(), want=new THREE.Vector3(), tmp=new THREE.Vector3();
   const o={th:.6,ph:1.08,rad:110,wr:110,off:0,offY:0};
   let lastUser=-10, time=0;
-  const minR=()=>focusI>=0?P[focusI].size*3:24;
-  const fitR=()=>{const w=canvas.clientWidth,h=canvas.clientHeight,asp=w/h;return asp<.8?165:asp<1.2?135:112};
-  o.rad=o.wr=fitR()*1.6;
-  window.cam={fly(i){o.wr=i>=0?P[i].size*(innerWidth<760?7.5:6.2)+3:fitR();if(i>=0&&o.ph>1.3)o.ph=1.15}};
+  const minR=()=>focusI>=0?P[focusI].size*ps*3:24;
+  let ps=1;
+  const fitR=()=>{
+    const w=canvas.clientWidth,h=canvas.clientHeight,ib=intro.getBoundingClientRect(),t=Math.tan(.3927);
+    const side=w>=1200, aw=side?w-ib.right:w, ah=side?h-150:h-Math.max(ib.bottom,0)-110;
+    o.pht=aw/ah>1.5?1.1:.82;
+    const d=Math.max(66*1.12/(t*Math.max(aw,200)/h), 66*(Math.cos(o.pht)+.18)/(t*Math.max(ah,160)/h), 95);
+    ps=Math.min(1.8,Math.max(1,d/105));return d};
+  o.rad=o.wr=fitR()*1.6;o.ph=o.pht;
+  window.cam={fly(i){o.wr=i>=0?P[i].size*ps*(innerWidth<760?7.5:6.2)+3:fitR();if(i>=0)o.pht=Math.min(o.ph,1.15)}};
 
   function size(){const w=canvas.clientWidth,h=canvas.clientHeight;R.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(focusI<0)o.wr=fitR()}
   const ro=new ResizeObserver(size);ro.observe(canvas);size();
 
   /* input */
   const ptrs=new Map();let down=null,moved=0,pinch0=0;
-  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);down=[e.clientX,e.clientY];moved=0;canvas.classList.add('drag');body.classList.add('touched');stopTour();lastUser=time;
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);o.pht=null;ptrs.set(e.pointerId,[e.clientX,e.clientY]);down=[e.clientX,e.clientY];moved=0;canvas.classList.add('drag');body.classList.add('touched');stopTour();lastUser=time;
     if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1])}});
   canvas.addEventListener('pointermove',e=>{
     if(!ptrs.has(e.pointerId)){hover(e);return}
@@ -420,7 +427,7 @@ function start3D(){
   const zoom=f=>{stopTour();lastUser=time;o.wr=Math.min(240,Math.max(minR(),o.wr*f))};
   $('#zin').addEventListener('click',()=>zoom(.75));$('#zout').addEventListener('click',()=>zoom(1.33));
   const rc=new THREE.Raycaster(),nv=new THREE.Vector2();
-  function pick(e){const b=canvas.getBoundingClientRect();nv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);rc.setFromCamera(nv,camera);return rc.intersectObjects(hits,false)[0]}
+  function pick(e){const b=canvas.getBoundingClientRect();nv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);rc.setFromCamera(nv,camera);const hs=rc.intersectObjects(hits,false);if(hs.length<2)return hs[0];const wp=new THREE.Vector3(),c=h=>rc.ray.distanceToPoint(h.object.getWorldPosition(wp))/(h.object.userData.sun?1:ps);return hs.reduce((a,b)=>c(b)<c(a)?b:a)}
   function hover(e){const h=pick(e);canvas.classList.toggle('hover',!!h);lblEls.forEach((l,k)=>l.classList.toggle('on',k===focusI||!!(h&&h.object.userData.i===k)))}
 
   /* loop */
@@ -428,19 +435,20 @@ function start3D(){
   function frame(){
     const dt=Math.min(clock.getDelta(),.05);time+=dt;
     const orbit=reduce?0:dt*(focusI>=0?.35:1);
-    P.forEach(p=>{p.a+=p.spd*orbit;p.g.position.set(Math.cos(p.a)*p.r,Math.sin(p.a)*p.r*p.inc,Math.sin(p.a)*p.r);p.m.rotation.y+=reduce?0:dt*.25;
+    P.forEach(p=>{p.a+=p.spd*orbit;p.g.position.set(Math.cos(p.a)*p.r,Math.sin(p.a)*p.r*p.inc,Math.sin(p.a)*p.r);p.g.scale.setScalar(ps);p.m.rotation.y+=reduce?0:dt*.25;
       p.moons.forEach(q=>{q.a+=reduce?0:dt*q.s;q.mm.position.set(Math.cos(q.a)*q.d,Math.sin(q.a)*q.d*q.t,Math.sin(q.a)*q.d)})});
     sunG.children[0].rotation.y+=reduce?0:dt*.06;
     if(focusI<0&&!reduce&&time-lastUser>4)o.th+=dt*.03;
     if(tourOn&&(tourT+=dt)>9){tourT=0;go((focusI+1)%P.length)}
     want.copy(focusI>=0?P[focusI].g.position:tmp.set(0,0,0));
     const k=reduce?1:1-Math.exp(-dt*3.2);
+    if(o.pht!=null&&!ptrs.size)o.ph+=(o.pht-o.ph)*k;
     tgt.lerp(want,k);o.rad+=(o.wr-o.rad)*k;
     /* shift the subject out from under the panel */
     const w=canvas.clientWidth,h=canvas.clientHeight, wide=w>=760;
     let ox=0,oy=0;
     if(focusI>=0){if(wide)ox=(Math.min(440,w-32)+24)/2;else oy=Math.min(h*.6,560)/2}
-    else{const ib=intro.getBoundingClientRect();if(w>=1000)ox=-ib.right/2;else oy=-(ib.bottom-80)/2}
+    else{const ib=intro.getBoundingClientRect();if(w>=1200)ox=-ib.right/2;else oy=-(ib.bottom-80)/2}
     o.off+=(ox-o.off)*k;o.offY+=(oy-o.offY)*k;
     if(Math.abs(o.off)>.5||Math.abs(o.offY)>.5)camera.setViewOffset(w,h,o.off,o.offY,w,h);else camera.clearViewOffset();
     camera.position.set(tgt.x+o.rad*Math.sin(o.ph)*Math.sin(o.th),tgt.y+o.rad*Math.cos(o.ph),tgt.z+o.rad*Math.sin(o.ph)*Math.cos(o.th));
@@ -448,7 +456,7 @@ function start3D(){
     R.render(scene,camera);
     /* labels */
     const place=(el,v,dy)=>{tmp.copy(v).project(camera);const vis=tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;el.classList.toggle('hide',!vis);if(vis)el.style.transform=`translate(${((tmp.x+1)/2*w).toFixed(1)}px,${((1-tmp.y)/2*h+dy).toFixed(1)}px) translate(-50%,0)`};
-    P.forEach((p,i)=>{const px=p.size/(camera.position.distanceTo(p.g.position)*Math.tan(.39))*h/2;place(lblEls[i],p.g.position,px+6)});
+    P.forEach((p,i)=>{const px=p.size*ps/(camera.position.distanceTo(p.g.position)*Math.tan(.39))*h/2;place(lblEls[i],p.g.position,px+6)});
     place(sunLbl,tmp.set(0,0,0),3.4/(camera.position.length()*Math.tan(.39))*h/2+10);
     requestAnimationFrame(frame);
   }
