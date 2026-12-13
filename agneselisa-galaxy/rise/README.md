@@ -12,14 +12,14 @@
 
 ```html
 <iframe src="https://YOUR-HOST/agneselisa-galaxy-rise.html"
-        style="width:100%;height:820px;border:0"
+        style="width:100%;aspect-ratio:16/9;border:0"
         title="Explore the learning ecosystem"
         allow="fullscreen"></iframe>
 ```
 
 ## Option B: Rise Code block
 
-If your Rise has **Multimedia → Code**, open `agneselisa-galaxy-rise.html` in a text editor (not a browser), select all, copy, and paste it into the block. The page sets its own height (820 px on desktop, 880 px on phones) because the Code block sizes itself to its content. If you paste an older copy and the block shows only a thin strip, paste the new file again. At about 650 KB the file may be over the block's size limit. If Rise won't accept it, use Option A or C.
+If your Rise has **Multimedia → Code**, open `agneselisa-galaxy-rise.html` in a text editor (not a browser), select all, copy, and paste it into the block. The block is widescreen 16:9: its height is always 9/16 of its width (for example 1000 × 563 px). Phones, under 760 px wide, use a tall 880 px layout instead, because 16:9 would be too small to use there. If you paste an older copy and the block shows only a thin strip, paste the new file again. At about 650 KB the file may be over the block's size limit. If Rise won't accept it, use Option A or C.
 
 ## Option C: Storyline block (works offline and in LMS exports)
 
@@ -33,7 +33,7 @@ If your Rise has **Multimedia → Code**, open `agneselisa-galaxy-rise.html` in 
 - **Phones:** sideways drags rotate the galaxy, and vertical swipes scroll the lesson.
 - **Progress:** "Explored N of 11" in the header counts the planets visited, and each one visited gets a check mark. This is saved in the learner's own browser; it is not reported to the LMS.
 - **Links:** panel links open agneselisa.net in a new tab.
-- **Height:** the page is 820 px tall on desktop and 880 px on phones. To change it, edit the line under `BLOCK HEIGHT IN RISE` near the top of the file (`--rise-h` for desktop, `--rise-h-phone` for phones). In an Embed block, match the frame height to it.
+- **Shape:** widescreen 16:9 on desktop and tablets; 880 px tall on phones. To change it, edit the line under `BLOCK SHAPE IN RISE` near the top of the file: `--rise-ratio:16/9` (for example `4/3` for taller) and `--rise-h-phone` for phones. On short blocks the intro text is hidden (Start tour stays in the header), and while a planet is open the section buttons hide so the panel gets the full height.
 - **Section buttons:** all 11 show at once, wrapping onto a second row when needed. Phones keep one row you can swipe.
 
 ## Rebuilding after edits

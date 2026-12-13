@@ -12,16 +12,16 @@ portrait = 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
 cdn = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
 assert cdn in html and 'src="portrait.png"' in html
 # Rise's Code block sizes its frame from the page's content. Wrap everything in one
-# in-flow box with a real height (--rise-h, set at the top of the file) and anchor every layer
+# in-flow box with a real height (16:9 via --rise-ratio, set at the top of the file) and anchor every layer
 # to that box, so any way of measuring the page gives the full height.
 assert html.count('position:fixed') >= 9 and '<body>\n' in html
 html = html.replace('position:fixed', 'position:absolute')
 html = html.replace('html,body{height:100%;margin:0}', 'html,body{margin:0;height:auto}')
-html = html.replace('</style>', '#stage{position:relative;display:block;width:100%;height:var(--rise-h);overflow:hidden;background:var(--bg)}'
-                    '@media(max-width:760px){#stage{height:var(--rise-h-phone)}}body{overflow:visible!important}</style>', 1)
-# One easy place to change the block height in Rise.
-html = html.replace('<style>', '<style>\n/* BLOCK HEIGHT IN RISE: change these two numbers to make the galaxy taller or shorter */\n'
-                    ':root{--rise-h:820px;--rise-h-phone:880px}\n', 1)
+html = html.replace('</style>', '#stage{position:relative;display:block;width:100%;aspect-ratio:var(--rise-ratio);overflow:hidden;background:var(--bg)}'
+                    '@media(max-width:760px){#stage{aspect-ratio:auto;height:var(--rise-h-phone)}}body{overflow:visible!important}</style>', 1)
+# One easy place to change the block shape in Rise.
+html = html.replace('<style>', '<style>\n/* BLOCK SHAPE IN RISE: widescreen 16:9 (try 4/3 for taller). Phones, under 760px wide, use the fixed height instead. */\n'
+                    ':root{--rise-ratio:16/9;--rise-h-phone:880px}\n', 1)
 html = html.replace('<body>\n', '<body>\n<div id="stage">\n', 1)
 html = html.replace(cdn, '</div>\n' + cdn, 1)
 html = html.replace(cdn, '<script>' + three + '</script>').replace('src="portrait.png"', f'src="{portrait}"')

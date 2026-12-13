@@ -36,7 +36,7 @@ ol b{color:var(--ink)}
 .steps{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
 .note{margin-top:16px;font-size:14px;padding:12px 14px;border-radius:12px;background:rgba(251,36,124,.12);color:var(--ink)}
 .prev{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000}
-.prev iframe{display:block;width:100%;height:820px;border:0}
+.prev iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0}
 textarea{width:100%;height:220px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:12px;resize:vertical}
 code{color:var(--soft)}
 </style>
@@ -60,7 +60,7 @@ code{color:var(--soft)}
       <li><span>Click into the block's code editor, select everything already there and delete it.</span></li>
       <li><span>Paste with <b>Ctrl+V</b> (Windows) or <b>⌘V</b> (Mac), then click outside the block to see the galaxy.</span></li>
     </ol>
-    <p class="note">The block sets its own height: 820px on desktop, 880px on phones. To change it, edit the line under BLOCK HEIGHT IN RISE near the top of the code. If Rise says the code is too large, use an Embed block instead (see the setup guide).</p>
+    <p class="note">The block is widescreen 16:9 and scales with the width Rise gives it; phones get a tall layout instead. To change the shape, edit the line under BLOCK SHAPE IN RISE near the top of the code. If Rise says the code is too large, use an Embed block instead (see the setup guide).</p>
   </div>
 </section>
 
