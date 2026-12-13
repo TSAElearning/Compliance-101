@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agnes Elisa galaxy</title>
+<meta name="claude:search" content="An interactive 3D galaxy for navigating The Space of Agnes Elisa, a learning ecosystem and eLearning consultancy. Each planet orbiting a glowing pink star is a section of the website: services, custom eLearning, AI in learning design, the CONNECT methodology, portfolio, intelligence analysis, academia, projects and contact. Drag to orbit, zoom, click a planet to fly to it and read its panel, or take the guided tour. Like a solar system explorer or 3D portfolio site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0710;--ink:#f6eef3;--mute:#c9b9c3;--pink:#fb247c;--rose:#af1956;--soft:#ff83bb;--gold:#e0a82e;--card:rgba(20,12,22,.86);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0}
+a{color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--soft);outline-offset:2px}
+#scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#scene.drag{cursor:grabbing}
+#scene.hover{cursor:pointer}
+
+/* top bar */
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:12px max(16px,3vw);pointer-events:none;z-index:5}
+header>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;font:600 17px/1.1 Sora,sans-serif;text-decoration:none;color:var(--ink);background:none;border:0;padding:6px 0;min-height:44px}
+.brand i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,var(--soft) 30%,var(--pink) 60%,var(--rose));box-shadow:0 0 18px var(--pink);flex:none}
+header .sp{flex:1}
+.btn{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(20,12,22,.7);font-weight:500;font-size:15px;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--soft)}
+.btn.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.pri:hover{background:#ff3d8d}
+@media(max-width:560px){header .site{display:none}.brand span{font-size:15px}}
+
+/* intro card */
+#intro{position:fixed;left:max(16px,3vw);top:84px;width:min(440px,calc(100% - 32px));z-index:4;transition:opacity .4s,transform .4s}
+#intro h1{font-size:clamp(32px,4.4vw,48px);font-weight:600;margin-bottom:14px}
+#intro p{color:var(--mute);margin:0 0 18px;max-width:40ch}
+#intro .row{display:flex;flex-wrap:wrap;gap:10px}
+#intro .tag{color:var(--soft);font-weight:500;margin-bottom:10px}
+body.focused #intro{opacity:0;transform:translateY(-10px);pointer-events:none}
+@media(max-width:760px){#intro{top:70px}#intro h1{font-size:30px}#intro p{font-size:15px;margin-bottom:12px}}
+@media(max-height:620px) and (max-width:760px){#intro p{display:none}}
+
+/* hint */
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;color:var(--mute);font-size:13px;background:rgba(10,7,16,.6);padding:6px 14px;border-radius:999px;white-space:nowrap;z-index:3;transition:opacity .5s}
+body.focused #hint,body.touched #hint{opacity:0}
+
+/* labels */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;background:rgba(10,7,16,.55);border:1px solid transparent;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--ink);transform:translate(-50%,0);will-change:transform;transition:background .2s,border-color .2s,opacity .3s}
+.lbl:hover,.lbl.on{background:rgba(251,36,124,.9);border-color:#fff3}
+.lbl.sun{font:600 14px Sora,sans-serif;background:none;color:#fff;text-shadow:0 1px 8px #000}
+.lbl.hide{opacity:0;pointer-events:none}
+body.focused .lbl:not(.on){opacity:.55}
+
+/* dock */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px max(16px,3vw) calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(10,7,16,.92) 40%)}
+#dock nav{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px}
+#dock nav::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(20,12,22,.8);font-size:14px;font-weight:500;white-space:nowrap}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+.chip[aria-current=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.chip[aria-current=true] i{background:#fff;box-shadow:none}
+
+/* panel */
+#panel{position:fixed;z-index:6;right:max(16px,2vw);top:76px;bottom:84px;width:min(440px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + 40px));transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+body.focused #panel{transform:none}
+@supports(backdrop-filter:blur(10px)){#panel{backdrop-filter:blur(14px)}}
+.ph{display:flex;align-items:flex-start;gap:14px;padding:20px 20px 14px;border-bottom:1px solid var(--line)}
+.ph .sw{width:40px;height:40px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff8 0 8%,var(--c) 45%,#0006);box-shadow:0 0 22px var(--c)}
+.ph div{flex:1}
+.kick{margin:0 0 6px;color:var(--mute);font-size:13px}
+.ph h2{font-size:clamp(24px,3vw,30px);font-weight:600}
+#close{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:22px;line-height:1;flex:none}
+.pb{flex:1;overflow-y:auto;padding:16px 20px 22px;overscroll-behavior:contain}
+.pb>p{margin:0 0 14px}
+.pb .lead{font-size:17px;color:var(--ink)}
+.pb h3{font-size:17px;font-weight:600;margin:22px 0 10px;color:var(--soft)}
+.pb ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pb li{padding-left:18px;position:relative;color:var(--mute)}
+.pb li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--c,var(--pink))}
+.pb li b{color:var(--ink);font-weight:600}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:0 0 14px;position:relative;color:var(--mute)}
+.steps li::before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--c,var(--pink));color:#fff;display:grid;place-items:center;font:600 14px Sora,sans-serif;position:static}
+.steps li::after{content:"";position:absolute;left:14px;top:32px;bottom:2px;width:2px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps b{color:var(--ink);display:block}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 4px}
+.stats div{border-radius:14px;background:rgba(255,255,255,.05);padding:12px 14px}
+.stats b{display:block;font:600 28px/1.1 Sora,sans-serif;color:var(--soft)}
+.stats span{font-size:13px;color:var(--mute)}
+.pull{font:600 19px/1.35 Sora,sans-serif;margin:16px 0;padding:0 0 0 0;color:#fff}
+blockquote{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.05);color:var(--mute)}
+blockquote footer{margin-top:8px;color:var(--ink);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.portrait{float:right;width:132px;margin:0 0 8px 12px;border-radius:50% 50% 18px 18px;background:radial-gradient(circle at 50% 30%,var(--soft),var(--rose));aspect-ratio:743/769;object-fit:cover;object-position:top}
+.crow{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 12px;margin:10px 0 0}
+.crow dt{color:var(--mute)}
+.crow dd{margin:0;overflow-wrap:anywhere}
+.pf{padding:14px 20px 18px;border-top:1px solid var(--line);display:grid;gap:10px}
+.pf .cta{justify-content:center}
+.pn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pn button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-size:14px;padding:8px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn button:hover{border-color:var(--soft)}
+@media(max-width:760px){
+ #panel{left:0;right:0;width:auto;top:auto;bottom:0;height:min(60%,560px);border-radius:22px 22px 0 0;transform:translateY(105%);z-index:7}
+ .ph{padding:16px 16px 10px}.pb{padding:12px 16px 18px}.pf{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+ .portrait{width:104px}
+ body.focused #dock{opacity:0;pointer-events:none}
+ body.focused .lbl:not(.on){opacity:0;pointer-events:none}
+}
+
+/* fallback (no WebGL) */
+body.flat #scene,body.flat #labels,body.flat #hint{display:none}
+body.flat{background:radial-gradient(circle at 70% 40%,#3a0f28,var(--bg) 60%)}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mute);font-size:14px;z-index:1}
+
+@media(prefers-reduced-motion:reduce){#panel,#intro,.lbl,#hint{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="3D galaxy of website sections. Use the section buttons below to navigate."></canvas>
+<div id="load">Loading the galaxy…</div>
+<div id="labels"></div>
+
+<header>
+  <button class="brand" id="home" aria-label="Back to overview"><i></i><span>The Space of Agnes Elisa</span></button>
+  <span class="sp"></span>
+  <button class="btn" id="tour" aria-pressed="false">Start tour</button>
+  <a class="btn site" href="https://agneselisa.net/" target="_blank" rel="noopener">agneselisa.net ↗</a>
+</header>
+
+<section id="intro">
+  <p class="tag">Strategic eLearning &amp; intelligence solutions</p>
+  <h1>Explore the learning ecosystem</h1>
+  <p>Every planet in this galaxy is a part of The Space of Agnes Elisa, from learning strategy and custom eLearning to AI, analytics and intelligence. Fly to one to see what it holds.</p>
+  <div class="row">
+    <button class="btn pri" id="start">Take the guided tour</button>
+    <button class="btn" data-go="about">Meet Dr. Agnes Elisa</button>
+  </div>
+</section>
+
+<div id="hint">Drag to orbit · scroll or pinch to zoom · click a planet</div>
+
+<aside id="panel" aria-live="polite" aria-labelledby="ptitle"></aside>
+
+<div id="dock"><nav id="chips" aria-label="Galaxy sections"></nav></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const SITE='https://agneselisa.net';
+const L=a=>`<ul>${a.map(x=>Array.isArray(x)?`<li><b>${x[0]}</b> — ${x[1]}</li>`:`<li>${x}</li>`).join('')}</ul>`;
+const S=a=>`<ol class="steps">${a.map(x=>`<li><span><b>${x[0]}</b>${x[1]}</span></li>`).join('')}</ol>`;
+const K=a=>`<div class="stats">${a.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
+const Q=(t,w)=>`<blockquote>“${t}”<footer>${w}</footer></blockquote>`;
+const T=a=>`<div class="tags">${a.map(x=>`<span>${x}</span>`).join('')}</div>`;
+const H=t=>`<h3>${t}</h3>`;
+
+const P=[
+{id:'about',name:'Dr. Agnes Elisa',nav:'About',color:'#fb247c',c2:'#fff1e8',dots:['#5d6e4f','#e0a82e','#9a8f8a'],tex:'dots',r:11,size:1.8,moons:0,url:'/about-us/',
+ body:`<img class="portrait" src="portrait.png" alt="Portrait of Dr. Agnes Elisa">
+ <p class="lead">Dr. Agnes Elisa has always been driven by a profound passion for academia, education, eLearning and criminal justice, believing these fields can inspire change and empower others.</p>
+ <p>She balances research in social justice, eLearning education and intelligence analysis with a commitment to making knowledge accessible, so everyone feels included and valued in the learning process.</p>
+ ${K([['13+','years teaching and facilitating adult education'],['5+','professional certifications in project management and instructional design'],['20+','years as intelligence analyst and criminal investigator'],['Chair','of the International Chapter']])}
+ ${H('Motto')}<p class="pull">Cultivate inspiring educational spaces that ignite critical thinking and hands-on learning, empowering learners to take charge of their journey toward knowledge.</p>`},
+{id:'services',name:'My services',nav:'Services',color:'#e0a82e',c2:'#fff4d6',c3:'#a8701a',tex:'bands',r:16,size:2.1,moons:6,url:'/myservices/',cta:'See all services',
+ body:`<p class="lead">Learning solutions that help organizations build capability, drive performance and create meaningful impact.</p>
+ ${L([['Learning strategy & consulting','define and structure impactful learning ecosystems'],['Custom eLearning design','interactive, story-driven and scalable digital learning'],['AI-enhanced learning','personalized, adaptive and efficient solutions'],['Global & multilingual learning','for international, diverse and cross-cultural audiences'],['Learning for impact','capacity building for NGOs and partnerships'],['Learning ecosystem support','LMS advisory, content organization and experience optimization']])}
+ ${H('How a project runs')}${S([['Discover','Understand your goals and audience'],['Design','Develop strategy and experience'],['Develop','Build high-quality learning solutions'],['Refine','Optimize through feedback and insights'],['Deliver','Deploy scalable and effective learning']])}
+ ${H('Who it serves')}${T(['L&D teams','HR','Workforce','Higher education','Government','Global organizations','NGOs','Small businesses'])}`},
+{id:'elearning',name:'Custom eLearning',nav:'eLearning',color:'#ff83bb',c2:'#ffe3ef',c3:'#c2457d',tex:'blobs',r:21,size:1.6,moons:3,url:'/elearning/',
+ body:`<p class="lead">Bilingual eLearning that turns learning into measurable results, combining instructional rigor, creative storytelling and AI-enhanced development.</p>
+ ${L([['Interactive modules','structured experiences designed for clarity and impact'],['Scenario-based learning','realistic, decision-driven practice that builds critical thinking'],['Microlearning','short, focused units for flexibility and retention'],['Storyboarding & instructional design','learning architecture, content structure and narrative flow'],['Multimedia & creative development','visual, audio and interactive elements'],['LMS-ready content','seamless integration with your learning platforms']])}
+ <p class="pull">Effective eLearning is more than content, it is an experience.</p>`},
+{id:'ai',name:'AI in learning design',nav:'AI',color:'#7fb7e6',c2:'#e6f3ff',tex:'grid',r:26,size:1.7,moons:2,url:'/ai-in-learning-experience-design-for-organizations/',
+ body:`<p class="lead">Human expertise, enhanced by AI: engaging, scalable and adaptive learning that keeps creativity and purpose at the center.</p>
+ ${L(['Adaptive learning pathways','Content acceleration and iteration','Multilingual content development','Data-informed optimization'])}
+ <p class="pull">AI supports the process, human expertise leads the design.</p>
+ ${H('Used responsibly')}${L(['Human oversight at every stage','Data privacy and confidentiality','High standards of quality and originality'])}`},
+{id:'connect',name:'CONNECT™',nav:'CONNECT™',color:'#af1956',c2:'#ff83bb',c3:'#5c0c2e',tex:'bands',r:32,size:2.3,moons:0,ring:true,url:'/the-connect/',cta:'Explore CONNECT™',
+ body:`<p class="lead">A strategic learning, performance and workforce transformation methodology for learner-centered ecosystems aligned with business goals, analytics and responsible AI.</p>
+ <p class="pull">Learning creates value when it drives observable performance changes and supports organizational goals.</p>
+ ${H('It starts with performance, not content')}${S([['What is happening?',''],['What should be happening?',''],['Why is there a gap?',''],['What needs to change?',''],['What evidence supports the conclusion?','Only then is learning chosen as part of the solution.']])}
+ ${H('Six learner experience principles')}${L([['Relevance','learning connects with real work'],['Accessibility','accessed and understood by diverse learners'],['Agency','learners participate actively, not passively'],['Practice','learners make decisions and practice realistic behaviors'],['Connection','links people, knowledge and organizational resources'],['Performance','prepares people to perform, not simply complete courses']])}`},
+{id:'ecosystem',name:'Learning ecosystem',nav:'Ecosystem',color:'#8fae7a',c2:'#eef3e4',c3:'#5d6e4f',tex:'blobs',r:37,size:1.9,moons:6,url:'/',
+ body:`<p class="lead">Your organization has learning. But does it have a learning ecosystem?</p>
+ <p>Courses, platforms and content libraries don't automatically create an effective learning environment. Disconnected, they bring low engagement, duplicated content, underused technology and unclear impact. An ecosystem connects them around how people actually learn, work and perform.</p>
+ ${L([['The learner','needs, motivations, context, accessibility, skills and performance gaps'],['Learning experiences','eLearning, microlearning, scenarios, simulations, VILT, collaborative learning'],['Content & knowledge','curriculum, knowledge resources, performance support'],['Technology','LMS, LXP, AI, collaborative platforms, automation'],['Data & analytics','engagement, proficiency, behavior, performance, ROI'],['Organization','strategy, culture, workforce capability and business goals']])}`},
+{id:'portfolio',name:'Portfolio',nav:'Portfolio',color:'#f2e6dc',c2:'#ffffff',dots:['#fb247c','#e0a82e','#5d6e4f'],tex:'dots',r:42,size:1.7,moons:4,url:'/portfolio/',cta:'View the portfolio',
+ body:`<p class="lead">How learning strategy, instructional design, technology, data and learner-centered design become scalable experiences that support workforce capability.</p>
+ ${H('Workforce & organizational intelligence')}${T(['Workforce analytics','People analytics','Employee experience','Organizational development','Talent development','Performance excellence'])}
+ ${H('AI & learning technology')}${T(['AI readiness','Learning technology','Digital transformation','Learning ecosystems','AI literacy','Data-driven decisions'])}
+ ${H('Research, higher education & knowledge')}${T(['Academic research','Curriculum design','Program evaluation','Grant support','Educational consulting','Applied research'])}
+ ${H('eLearning innovation')}<p>Engaging, scalable and measurable digital learning built on learning science, instructional design methods and accessibility standards.</p>`},
+{id:'intelligence',name:'Intelligence analysis',nav:'Intelligence',color:'#9a8f8a',c2:'#d9d2cc',c3:'#3c3536',tex:'bands',r:47,size:1.9,moons:2,url:'/corporateintelligence/',cta:'Corporate intelligence analysis',
+ body:`<p class="lead">Over 20 years in criminal and corporate intelligence, turning data into strategy for risk prevention, compliance and competitive advantage.</p>
+ ${H('Corporate intelligence')}<p>Helps businesses detect threats, prevent risks, protect assets and decide better with verified, relevant and timely information, ahead of fraud, non-compliance, market disruption and reputational risk.</p>
+ ${H('Criminal intelligence')}${L(['Special Agent for the DOJ and INTERPOL analyst','High-level investigations and intelligence gathering operations','Inter-agency task forces across Latin America and the U.S.','Training in intelligence tools, analysis cycles and red-flag detection','Reports and articles on urban violence, criminal trends and intelligence strategies'])}
+ <p style="margin-top:14px"><a href="${SITE}/criminalintelligence/" target="_blank" rel="noopener">Criminal intelligence analysis ↗</a></p>`},
+{id:'academia',name:'Academia',nav:'Academia',color:'#e8c16a',c2:'#fff6dc',c3:'#a07a26',tex:'blobs',r:52,size:1.6,moons:5,url:'/academia/',
+ body:`<p class="lead">Learning experiences that engage, educate and deliver results, across universities, government agencies, corporate organizations and online learning.</p>
+ ${L([['Educator','higher education and professional development'],['Workforce development strategist','analytics and data-informed decisions for change'],['Learning consultant','human-centered design bridging theory and practice'],['Academic contributor','research in learning science, AI and intelligence analysis']])}
+ ${H('Education')}${S([['Doctorate','Education, minor in Instructional Technology and Distance Education'],['Postgraduate','Intelligence Studies'],['Graduate certificate','Transnational Organized Crime Studies'],['Master\'s','Criminal Justice / Law Enforcement'],['Bachelor\'s','Criminal Justice, minor in Forensic Psychology']])}`},
+{id:'projects',name:'Ongoing projects',nav:'Projects',color:'#d4729f',c2:'#ffd6e7',c3:'#7a2a50',tex:'grid',r:57,size:1.5,moons:2,url:'/ongoingprojects/',
+ body:`<p class="lead">Continuous development across eLearning, learning experience design, AI, workforce development, project management and learning analytics.</p>
+ ${L(['Adobe Educator Exchange','Microsoft Learn achievements','Partnerships on research, strategy and online learning programs'])}
+ ${H('What colleagues say')}
+ ${Q('As a professor, she demonstrated exceptional capability, responsibility, discipline, commitment, dedication, patience, ethics, and respect toward the students, coworkers, the institution, and her supervisor.','Dr. L Montalvo, Learning and Development Manager · NUC / AGM')}
+ ${Q('Her feedback was always constructive and aimed at enhancing the quality of our instructional materials, significantly contributing to our projects\' success.','Dr. H. Quiñonez, Human Capital Consultant · Deloitte Consulting')}
+ ${H('From the blog')}<ul>
+ <li><a href="${SITE}/blog/2027-workforce-readiness-6-areas-leaders-should-assess-before-finalizing-their-strategy/" target="_blank" rel="noopener">2027 workforce readiness: 6 areas leaders should assess</a></li>
+ <li><a href="${SITE}/blog/strategic-workforce-planning-turning-talent-intelligence-into-better-business-decisions/" target="_blank" rel="noopener">Strategic workforce planning: talent intelligence for better decisions</a></li>
+ <li><a href="${SITE}/blog/workforce-risk-analysis-how-succession-planning-and-leadership-pipelines-protect-organizational-capability/" target="_blank" rel="noopener">Workforce risk analysis: succession planning and leadership pipelines</a></li></ul>`},
+{id:'contact',name:'Let\'s connect',nav:'Contact',color:'#ff4f97',c2:'#ffffff',c3:'#af1956',tex:'bands',r:63,size:2,moons:1,url:'/contact/',cta:'Book a call',
+ body:`<p class="lead">Whether you need workforce transformation, learning strategy, organizational development, AI-enabled learning, workforce analytics or intelligence consulting, Dr. Agnes Elisa is ready to help.</p>
+ <p>Schedule a complimentary consultation, submit a service request or browse the portfolio.</p>
+ <dl class="crow"><dt>Phone</dt><dd><a href="tel:+15203307415">+1 (520) 330-7415</a></dd>
+ <dt>Email</dt><dd><a href="mailto:ae_aponte@thespaceofagneselisa.onmicrosoft.com">ae_aponte@thespaceofagneselisa.onmicrosoft.com</a></dd>
+ <dt>Serving</dt><dd>U.S. · Latin America · International · Virtual · Bilingual</dd>
+ <dt>Business</dt><dd>The Space of Agnes Elisa, LLC, registered federal contracting business</dd></dl>`}
+];
+
+const $=s=>document.querySelector(s);
+const body=document.body, intro=$('#intro'), panel=$('#panel'), chips=$('#chips'), labels=$('#labels');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let focusI=-1, tourOn=false, tourT=0;
+
+chips.innerHTML=P.map((p,i)=>`<button class="chip" data-i="${i}" style="--c:${p.color}" aria-current="false"><i></i>${p.nav}</button>`).join('');
+labels.innerHTML=`<button class="lbl sun" data-sun="1">The Space of Agnes Elisa</button>`+P.map((p,i)=>`<button class="lbl" data-i="${i}">${p.name}</button>`).join('');
+const lblEls=[...labels.querySelectorAll('.lbl[data-i]')], sunLbl=labels.querySelector('.lbl.sun');
+
+function renderPanel(i){
+  const p=P[i], pr=P[(i+P.length-1)%P.length], nx=P[(i+1)%P.length];
+  panel.style.setProperty('--c',p.color);
+  panel.innerHTML=`<div class="ph"><span class="sw" style="--c:${p.color}"></span><div><p class="kick">Planet ${i+1} of ${P.length} · ${p.nav}</p><h2 id="ptitle">${p.name}</h2></div><button id="close" aria-label="Back to overview">×</button></div>
+  <div class="pb">${p.body}</div>
+  <div class="pf"><a class="btn pri cta" href="${SITE}${p.url}" target="_blank" rel="noopener">${p.cta||'Open this page on agneselisa.net'} ↗</a>
+  <div class="pn"><button id="prev" aria-label="Previous: ${pr.name}">← ${pr.nav}</button><button id="next" aria-label="Next: ${nx.name}">${nx.nav} →</button></div></div>`;
+  panel.querySelector('.pb').scrollTop=0;
+}
+
+function go(i,fromHash){
+  focusI=i;
+  body.classList.toggle('focused',i>=0);
+  chips.querySelectorAll('.chip').forEach((c,k)=>c.setAttribute('aria-current',k===i));
+  lblEls.forEach((l,k)=>l.classList.toggle('on',k===i));
+  if(i>=0){
+    renderPanel(i);
+    chips.children[i].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'});
+    if(!fromHash&&location.hash!=='#'+P[i].id){try{history.replaceState(null,'','#'+P[i].id)}catch(e){location.hash=P[i].id}}
+  }else if(!fromHash&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  if(window.cam) cam.fly(i);
+}
+function stopTour(){tourOn=false;$('#tour').textContent='Start tour';$('#tour').setAttribute('aria-pressed','false')}
+function startTour(){tourOn=true;tourT=0;$('#tour').textContent='Pause tour';$('#tour').setAttribute('aria-pressed','true');go(focusI<0?0:(focusI+1)%P.length)}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.i!==undefined){stopTour();go(+t.dataset.i)}
+  else if(t.dataset.go){stopTour();go(P.findIndex(p=>p.id===t.dataset.go))}
+  else if(t.dataset.sun||t.id==='home'||t.id==='close'){stopTour();go(-1)}
+  else if(t.id==='prev'){stopTour();go((focusI+P.length-1)%P.length)}
+  else if(t.id==='next'){stopTour();go((focusI+1)%P.length)}
+  else if(t.id==='tour'){tourOn?stopTour():startTour()}
+  else if(t.id==='start'){startTour()}
+});
+addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea'))return;
+  if(e.key==='ArrowRight'){stopTour();go((focusI+1)%P.length)}
+  else if(e.key==='ArrowLeft'){stopTour();go(focusI<0?P.length-1:(focusI+P.length-1)%P.length)}
+  else if(e.key==='Escape'){stopTour();go(-1)}
+});
+addEventListener('hashchange',()=>{const i=P.findIndex(p=>'#'+p.id===location.hash);if(i!==focusI)go(i,true)});
+
+/* ---------- 3D ---------- */
+function start3D(){
+  const canvas=$('#scene');
+  const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  R.outputEncoding=THREE.sRGBEncoding;
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color('#0a0710');
+  const camera=new THREE.PerspectiveCamera(45,1,.1,2000);
+
+  let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]};
+  const ctex=c=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+
+  function planetTex(p){
+    const [c,g]=mk(512,256);
+    const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,p.c2);gr.addColorStop(.5,p.color);gr.addColorStop(1,p.c3||p.color);
+    g.fillStyle=p.tex==='dots'?p.c2:gr;g.fillRect(0,0,512,256);
+    if(p.tex==='bands'){
+      for(let k=0;k<26;k++){const y=rnd()*256,h=4+rnd()*26;g.globalAlpha=.12+rnd()*.3;g.fillStyle=[p.c2,p.c3||'#000',p.color][k%3];g.fillRect(0,y,512,h)}
+      g.globalAlpha=.25;for(let k=0;k<6;k++){g.fillStyle='#fff';g.beginPath();g.ellipse(rnd()*512,60+rnd()*140,20+rnd()*30,6+rnd()*6,0,0,7);g.fill()}
+    }else if(p.tex==='dots'){
+      g.globalAlpha=.25;g.fillStyle=p.color;g.fillRect(0,0,512,256);g.globalAlpha=1;
+      for(let k=0;k<90;k++){const x=rnd()*512,y=rnd()*256,r=7+rnd()*12;g.fillStyle=p.dots[k%p.dots.length];for(const dx of[0,-512,512]){g.beginPath();g.ellipse(x+dx,y,r*1.6,r,0,0,7);g.fill()}}
+    }else if(p.tex==='blobs'){
+      for(let k=0;k<34;k++){const x=rnd()*512,y=30+rnd()*196;g.globalAlpha=.35+rnd()*.4;g.fillStyle=k%2?(p.c3||'#000'):p.c2;for(let j=0;j<5;j++){g.beginPath();g.arc(x+rnd()*40-20,y+rnd()*20-10,6+rnd()*16,0,7);g.fill()}}
+    }else if(p.tex==='grid'){
+      g.globalAlpha=.55;g.strokeStyle=p.c2;g.lineWidth=1.5;
+      for(let x=0;x<=512;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,256);g.stroke()}
+      for(let y=16;y<256;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(512,y);g.stroke()}
+      g.globalAlpha=1;for(let k=0;k<40;k++){g.fillStyle=k%3?'#fff':p.c2;g.beginPath();g.arc(Math.round(rnd()*16)*32,16+Math.round(rnd()*10)*24,2.5+rnd()*2.5,0,7);g.fill()}
+    }
+    g.globalAlpha=1;return ctex(c);
+  }
+  function glowTex(inner,outer){
+    const [c,g]=mk(256,256);const gr=g.createRadialGradient(128,128,0,128,128,128);
+    gr.addColorStop(0,inner);gr.addColorStop(.25,outer);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);return ctex(c);
+  }
+  const sprite=(tex,s,op)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:op}));m.scale.set(s,s,1);return m};
+
+  /* stars */
+  {const n=3000,pos=new Float32Array(n*3),col=new Float32Array(n*3),pal=[[1,1,1],[1,.75,.85],[.8,.88,1],[1,.9,.7]];
+   for(let k=0;k<n;k++){const u=rnd()*2-1,a=rnd()*6.283,r=380+rnd()*500,s=Math.sqrt(1-u*u);pos.set([r*s*Math.cos(a),r*u,r*s*Math.sin(a)],k*3);const c=pal[k%4],b=.4+rnd()*.6;col.set([c[0]*b,c[1]*b,c[2]*b],k*3)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+   scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true})))}
+  /* nebulae */
+  [['rgba(251,36,124,.9)','rgba(175,25,86,.35)',[-260,60,-320],520,.32],['rgba(127,183,230,.7)','rgba(60,80,160,.25)',[300,-80,-260],440,.22],['rgba(224,168,46,.6)','rgba(120,60,20,.25)',[120,140,360],420,.16],['rgba(255,131,187,.7)','rgba(120,20,70,.3)',[-200,-120,300],460,.2]]
+  .forEach(([a,b,p,s,o])=>{const m=sprite(glowTex(a,b),s,o);m.position.set(...p);scene.add(m)});
+
+  /* sun */
+  const sunG=new THREE.Group();scene.add(sunG);
+  {const [c,g]=mk(512,256);g.fillStyle='#ff5a9c';g.fillRect(0,0,512,256);
+   for(let k=0;k<160;k++){g.globalAlpha=.15+rnd()*.35;g.fillStyle=k%3?'#ffd0e2':'#fb247c';g.beginPath();g.arc(rnd()*512,rnd()*256,4+rnd()*22,0,7);g.fill()}
+   const sun=new THREE.Mesh(new THREE.SphereGeometry(3.4,64,32),new THREE.MeshBasicMaterial({map:ctex(c)}));sun.userData.sun=1;sunG.add(sun);
+   sunG.add(sprite(glowTex('rgba(255,230,240,1)','rgba(251,36,124,.6)'),17,1));
+   sunG.add(sprite(glowTex('rgba(251,36,124,.6)','rgba(175,25,86,.18)'),46,.9));}
+  scene.add(new THREE.PointLight(0xfff0f6,1.7,0));
+  scene.add(new THREE.AmbientLight(0x9a7f9a,.42));
+
+  /* planets */
+  const hits=[];
+  const orbMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.09});
+  P.forEach((p,i)=>{
+    p.a=i*2.39996+.6;p.spd=.9/Math.pow(p.r,1.2);p.inc=((i%4)-1.5)*.035;
+    const pts=[];for(let k=0;k<=160;k++){const a=k/160*6.2832;pts.push(new THREE.Vector3(Math.cos(a)*p.r,Math.sin(a)*p.r*p.inc,Math.sin(a)*p.r))}
+    scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),orbMat));
+    const g=new THREE.Group();scene.add(g);p.g=g;
+    const m=new THREE.Mesh(new THREE.SphereGeometry(p.size,48,24),new THREE.MeshStandardMaterial({map:planetTex(p),roughness:.85,metalness:0}));
+    m.rotation.z=.25*(i%2?1:-1);g.add(m);p.m=m;
+    const at=sprite(glowTex('rgba(255,255,255,.0)',p.color),p.size*3.2,.35);g.add(at);
+    const hit=new THREE.Mesh(new THREE.SphereGeometry(Math.max(p.size*1.6,2.6),12,8),new THREE.MeshBasicMaterial({visible:false}));hit.userData.i=i;g.add(hit);hits.push(hit);
+    if(p.ring){const rg=new THREE.Mesh(new THREE.RingGeometry(p.size*1.45,p.size*2.4,96),new THREE.MeshBasicMaterial({color:0xe0a82e,side:THREE.DoubleSide,transparent:true,opacity:.55}));rg.rotation.x=1.2;rg.rotation.y=.3;g.add(rg);
+      const r2=new THREE.Mesh(new THREE.RingGeometry(p.size*2.5,p.size*2.75,96),new THREE.MeshBasicMaterial({color:0xff83bb,side:THREE.DoubleSide,transparent:true,opacity:.45}));r2.rotation.copy(rg.rotation);g.add(r2)}
+    p.moons=[...Array(p.moons)].map((_,k)=>{const mm=new THREE.Mesh(new THREE.SphereGeometry(p.size*.16+.08,16,12),new THREE.MeshStandardMaterial({color:k%2?0xf3eee8:new THREE.Color(p.color).lerp(new THREE.Color('#ffffff'),.5),roughness:.9}));g.add(mm);return {mm,d:p.size*1.9+k*.55,a:k*1.7,s:.9-k*.08,t:(k%3-1)*.4}});
+  });
+  hits.push(sunG.children[0]);
+
+  /* camera rig */
+  const tgt=new THREE.Vector3(), want=new THREE.Vector3(), tmp=new THREE.Vector3();
+  const o={th:.6,ph:1.08,rad:110,wr:110,off:0,offY:0};
+  let lastUser=-10, time=0;
+  const minR=()=>focusI>=0?P[focusI].size*3:24;
+  const fitR=()=>{const w=canvas.clientWidth,h=canvas.clientHeight,asp=w/h;return asp<.8?165:asp<1.2?135:112};
+  o.rad=o.wr=fitR()*1.6;
+  window.cam={fly(i){o.wr=i>=0?P[i].size*(innerWidth<760?7.5:6.2)+3:fitR();if(i>=0&&o.ph>1.3)o.ph=1.15}};
+
+  function size(){const w=canvas.clientWidth,h=canvas.clientHeight;R.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(focusI<0)o.wr=fitR()}
+  const ro=new ResizeObserver(size);ro.observe(canvas);size();
+
+  /* input */
+  const ptrs=new Map();let down=null,moved=0,pinch0=0;
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);down=[e.clientX,e.clientY];moved=0;canvas.classList.add('drag');body.classList.add('touched');stopTour();lastUser=time;
+    if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+  canvas.addEventListener('pointermove',e=>{
+    if(!ptrs.has(e.pointerId)){hover(e);return}
+    const pr=ptrs.get(e.pointerId),dx=e.clientX-pr[0],dy=e.clientY-pr[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);lastUser=time;
+    if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0){o.wr=Math.min(240,Math.max(minR(),o.wr*pinch0/d))}pinch0=d;return}
+    o.th-=dx*.005;o.ph=Math.min(1.5,Math.max(.12,o.ph-dy*.004));});
+  const up=e=>{ptrs.delete(e.pointerId);canvas.classList.remove('drag');if(ptrs.size<2)pinch0=0;
+    if(down&&moved<8&&ptrs.size===0){const h=pick(e);if(h){if(h.object.userData.sun)go(-1);else go(h.object.userData.i)}}down=null};
+  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();stopTour();lastUser=time;body.classList.add('touched');o.wr=Math.min(240,Math.max(minR(),o.wr*Math.exp(e.deltaY*.0012)))},{passive:false});
+  const rc=new THREE.Raycaster(),nv=new THREE.Vector2();
+  function pick(e){const b=canvas.getBoundingClientRect();nv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);rc.setFromCamera(nv,camera);return rc.intersectObjects(hits,false)[0]}
+  function hover(e){const h=pick(e);canvas.classList.toggle('hover',!!h);lblEls.forEach((l,k)=>l.classList.toggle('on',k===focusI||(h&&h.object.userData.i===k)))}
+
+  /* loop */
+  const clock=new THREE.Clock();
+  function frame(){
+    const dt=Math.min(clock.getDelta(),.05);time+=dt;
+    const orbit=reduce?0:dt*(focusI>=0?.35:1);
+    P.forEach(p=>{p.a+=p.spd*orbit;p.g.position.set(Math.cos(p.a)*p.r,Math.sin(p.a)*p.r*p.inc,Math.sin(p.a)*p.r);p.m.rotation.y+=reduce?0:dt*.25;
+      p.moons.forEach(q=>{q.a+=reduce?0:dt*q.s;q.mm.position.set(Math.cos(q.a)*q.d,Math.sin(q.a)*q.d*q.t,Math.sin(q.a)*q.d)})});
+    sunG.children[0].rotation.y+=reduce?0:dt*.06;
+    if(focusI<0&&!reduce&&time-lastUser>4)o.th+=dt*.03;
+    if(tourOn&&(tourT+=dt)>9){tourT=0;go((focusI+1)%P.length)}
+    want.copy(focusI>=0?P[focusI].g.position:tmp.set(0,0,0));
+    const k=reduce?1:1-Math.exp(-dt*3.2);
+    tgt.lerp(want,k);o.rad+=(o.wr-o.rad)*k;
+    /* shift the subject out from under the panel */
+    const w=canvas.clientWidth,h=canvas.clientHeight, wide=w>=760;
+    let ox=0,oy=0;
+    if(focusI>=0){if(wide)ox=(Math.min(440,w-32)+24)/2;else oy=Math.min(h*.6,560)/2}
+    else{const ib=intro.getBoundingClientRect();if(w>=1000)ox=-ib.right/2;else oy=-(ib.bottom-80)/2}
+    o.off+=(ox-o.off)*k;o.offY+=(oy-o.offY)*k;
+    if(Math.abs(o.off)>.5||Math.abs(o.offY)>.5)camera.setViewOffset(w,h,o.off,o.offY,w,h);else camera.clearViewOffset();
+    camera.position.set(tgt.x+o.rad*Math.sin(o.ph)*Math.sin(o.th),tgt.y+o.rad*Math.cos(o.ph),tgt.z+o.rad*Math.sin(o.ph)*Math.cos(o.th));
+    camera.lookAt(tgt);
+    R.render(scene,camera);
+    /* labels */
+    const place=(el,v,dy)=>{tmp.copy(v).project(camera);const vis=tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;el.classList.toggle('hide',!vis);if(vis)el.style.transform=`translate(${((tmp.x+1)/2*w).toFixed(1)}px,${((1-tmp.y)/2*h+dy).toFixed(1)}px) translate(-50%,0)`};
+    P.forEach((p,i)=>{const px=p.size/(camera.position.distanceTo(p.g.position)*Math.tan(.39))*h/2;place(lblEls[i],p.g.position,px+6)});
+    place(sunLbl,tmp.set(0,0,0),3.4/(camera.position.length()*Math.tan(.39))*h/2+10);
+    requestAnimationFrame(frame);
+  }
+  $('#load').remove();
+  requestAnimationFrame(frame);
+}
+
+let ok=false;
+try{if(window.THREE){const t=document.createElement('canvas');if(t.getContext('webgl2')||t.getContext('webgl')){start3D();ok=true}}}catch(e){console.error(e)}
+if(!ok){body.classList.add('flat');const l=$('#load');if(l)l.remove()}
+const hi=P.findIndex(p=>'#'+p.id===location.hash);
+if(hi>=0)go(hi,true);
+}
+</script>
+</body>
+</html>
