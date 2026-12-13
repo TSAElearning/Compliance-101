@@ -17,7 +17,7 @@ h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0}
 a{color:var(--soft)}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--soft);outline-offset:2px}
-#scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 #scene.drag{cursor:grabbing}
 #scene.hover{cursor:pointer}
 
@@ -46,6 +46,20 @@ body.focused #intro{opacity:0;transform:translateY(-10px);pointer-events:none}
 /* hint */
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;color:var(--mute);font-size:13px;background:rgba(10,7,16,.6);padding:6px 14px;border-radius:999px;white-space:nowrap;z-index:3;transition:opacity .5s}
 body.focused #hint,body.touched #hint{opacity:0}
+#zoom{position:fixed;left:max(16px,3vw);bottom:84px;display:grid;gap:6px;z-index:4}
+#zoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(20,12,22,.8);font-size:22px;line-height:1}
+#zoom button:hover{border-color:var(--soft)}
+#prog{font-size:14px;color:var(--mute);white-space:nowrap}
+#prog b{color:var(--ink);font-weight:600}
+.chip.seen::after{content:"✓";font-size:12px;color:var(--soft)}
+.chip.seen[aria-current=true]::after{color:#fff}
+#done{display:none;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:rgba(251,36,124,.16);color:var(--ink)}
+body.alldone #done{display:block}
+body.focused #zoom{left:max(16px,3vw)}
+body.flat #zoom{display:none}
+@media(max-width:760px){body.focused #zoom{display:none}#prog span{display:none}}
+@media(max-height:640px){#intro{top:64px}#intro h1{font-size:28px;margin-bottom:8px}#intro p{font-size:15px;margin-bottom:10px}#intro .tag{margin-bottom:4px}#panel{top:64px;bottom:72px}#hint,#zoom{bottom:72px}header{padding-block:8px}}
+@media(max-height:520px){#intro p:not(.tag){display:none}}
 
 /* labels */
 #labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
@@ -130,6 +144,7 @@ body.flat{background:radial-gradient(circle at 70% 40%,#3a0f28,var(--bg) 60%)}
 <header>
   <button class="brand" id="home" aria-label="Back to overview"><i></i><span>The Space of Agnes Elisa</span></button>
   <span class="sp"></span>
+  <span id="prog" aria-live="polite"><span>Explored </span><b>0</b> of 11</span>
   <button class="btn" id="tour" aria-pressed="false">Start tour</button>
   <a class="btn site" href="https://agneselisa.net/" target="_blank" rel="noopener">agneselisa.net ↗</a>
 </header>
@@ -138,13 +153,15 @@ body.flat{background:radial-gradient(circle at 70% 40%,#3a0f28,var(--bg) 60%)}
   <p class="tag">Strategic eLearning &amp; intelligence solutions</p>
   <h1>Explore the learning ecosystem</h1>
   <p>Every planet in this galaxy is a part of The Space of Agnes Elisa, from learning strategy and custom eLearning to AI, analytics and intelligence. Fly to one to see what it holds.</p>
+  <p id="done">You've explored every planet in the galaxy.</p>
   <div class="row">
     <button class="btn pri" id="start">Take the guided tour</button>
     <button class="btn" data-go="about">Meet Dr. Agnes Elisa</button>
   </div>
 </section>
 
-<div id="hint">Drag to orbit · scroll or pinch to zoom · click a planet</div>
+<div id="hint">Drag to orbit · click a planet · use + and − to zoom</div>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
 
 <aside id="panel" aria-live="polite" aria-labelledby="ptitle"></aside>
 
@@ -229,9 +246,18 @@ const $=s=>document.querySelector(s);
 const body=document.body, intro=$('#intro'), panel=$('#panel'), chips=$('#chips'), labels=$('#labels');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let focusI=-1, tourOn=false, tourT=0;
+const KEY='agneselisa-galaxy-seen';let seen=new Set();
+try{seen=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+function markSeen(i){
+  if(i>=0){seen.add(P[i].id);try{localStorage.setItem(KEY,JSON.stringify([...seen]))}catch(e){}}
+  chips.querySelectorAll('.chip').forEach((c,k)=>c.classList.toggle('seen',seen.has(P[k].id)));
+  const n=P.filter(p=>seen.has(p.id)).length;$('#prog b').textContent=n;
+  body.classList.toggle('alldone',n===P.length);
+}
 
 chips.innerHTML=P.map((p,i)=>`<button class="chip" data-i="${i}" style="--c:${p.color}" aria-current="false"><i></i>${p.nav}</button>`).join('');
 labels.innerHTML=`<button class="lbl sun" data-sun="1">The Space of Agnes Elisa</button>`+P.map((p,i)=>`<button class="lbl" data-i="${i}">${p.name}</button>`).join('');
+markSeen(-1);
 const lblEls=[...labels.querySelectorAll('.lbl[data-i]')], sunLbl=labels.querySelector('.lbl.sun');
 
 function renderPanel(i){
@@ -248,6 +274,7 @@ function go(i,fromHash){
   focusI=i;
   body.classList.toggle('focused',i>=0);
   chips.querySelectorAll('.chip').forEach((c,k)=>c.setAttribute('aria-current',k===i));
+  markSeen(i);
   lblEls.forEach((l,k)=>l.classList.toggle('on',k===i));
   if(i>=0){
     renderPanel(i);
@@ -378,10 +405,14 @@ function start3D(){
   const up=e=>{ptrs.delete(e.pointerId);canvas.classList.remove('drag');if(ptrs.size<2)pinch0=0;
     if(down&&moved<8&&ptrs.size===0){const h=pick(e);if(h){if(h.object.userData.sun)go(-1);else go(h.object.userData.i)}}down=null};
   canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
-  canvas.addEventListener('wheel',e=>{e.preventDefault();stopTour();lastUser=time;body.classList.add('touched');o.wr=Math.min(240,Math.max(minR(),o.wr*Math.exp(e.deltaY*.0012)))},{passive:false});
+  let active=false;canvas.addEventListener('pointerleave',()=>{if(!ptrs.size)active=false});
+  canvas.addEventListener('pointerdown',()=>{active=true});
+  canvas.addEventListener('wheel',e=>{if(!active&&!e.ctrlKey)return;e.preventDefault();stopTour();lastUser=time;body.classList.add('touched');o.wr=Math.min(240,Math.max(minR(),o.wr*Math.exp(e.deltaY*.0012)))},{passive:false});
+  const zoom=f=>{stopTour();lastUser=time;o.wr=Math.min(240,Math.max(minR(),o.wr*f))};
+  $('#zin').addEventListener('click',()=>zoom(.75));$('#zout').addEventListener('click',()=>zoom(1.33));
   const rc=new THREE.Raycaster(),nv=new THREE.Vector2();
   function pick(e){const b=canvas.getBoundingClientRect();nv.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);rc.setFromCamera(nv,camera);return rc.intersectObjects(hits,false)[0]}
-  function hover(e){const h=pick(e);canvas.classList.toggle('hover',!!h);lblEls.forEach((l,k)=>l.classList.toggle('on',k===focusI||(h&&h.object.userData.i===k)))}
+  function hover(e){const h=pick(e);canvas.classList.toggle('hover',!!h);lblEls.forEach((l,k)=>l.classList.toggle('on',k===focusI||!!(h&&h.object.userData.i===k)))}
 
   /* loop */
   const clock=new THREE.Clock();
