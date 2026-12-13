@@ -44,9 +44,9 @@ body.focused #intro{opacity:0;transform:translateY(-10px);pointer-events:none}
 @media(max-height:620px) and (max-width:760px){#intro p{display:none}}
 
 /* hint */
-#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;color:var(--mute);font-size:13px;background:rgba(10,7,16,.6);padding:6px 14px;border-radius:999px;white-space:nowrap;z-index:3;transition:opacity .5s}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dockh,64px) + 16px);color:var(--mute);font-size:13px;background:rgba(10,7,16,.6);padding:6px 14px;border-radius:999px;white-space:nowrap;z-index:3;transition:opacity .5s}
 body.focused #hint,body.touched #hint{opacity:0}
-#zoom{position:fixed;left:max(16px,3vw);bottom:84px;display:grid;gap:6px;z-index:4}
+#zoom{position:fixed;left:max(16px,3vw);bottom:calc(var(--dockh,64px) + 16px);display:grid;gap:6px;z-index:4}
 #zoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(20,12,22,.8);font-size:22px;line-height:1}
 #zoom button:hover{border-color:var(--soft)}
 #prog{font-size:14px;color:var(--mute);white-space:nowrap}
@@ -58,7 +58,7 @@ body.alldone #done{display:block}
 body.focused #zoom{left:max(16px,3vw)}
 body.flat #zoom{display:none}
 @media(max-width:760px){body.focused #zoom{display:none}#prog span{display:none}}
-@media(max-height:640px){#intro{top:64px}#intro h1{font-size:28px;margin-bottom:8px}#intro p{font-size:15px;margin-bottom:10px}#intro .tag{margin-bottom:4px}#panel{top:64px;bottom:72px}#hint,#zoom{bottom:72px}header{padding-block:8px}}
+@media(max-height:640px){#intro{top:64px}#intro h1{font-size:28px;margin-bottom:8px}#intro p{font-size:15px;margin-bottom:10px}#intro .tag{margin-bottom:4px}#panel{top:64px}header{padding-block:8px}}
 @media(max-height:520px){#intro p:not(.tag){display:none}}
 @media(max-width:1199px){#intro{width:calc(100% - 32px)}#intro p:not(.tag){display:none}#intro h1{font-size:28px;margin-bottom:12px}#intro .btn{min-height:44px;padding:8px 14px;font-size:14px}#hint{display:none}}
 
@@ -73,7 +73,8 @@ body.focused .lbl.sun{opacity:0;pointer-events:none}
 
 /* dock */
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px max(16px,3vw) calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(10,7,16,.92) 40%)}
-#dock nav{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px}
+#dock nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;scrollbar-width:none;padding:4px 2px}
+@media(max-width:560px){#dock nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory}}
 #dock nav::-webkit-scrollbar{display:none}
 .chip{flex:none;scroll-snap-align:start;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(20,12,22,.8);font-size:14px;font-weight:500;white-space:nowrap}
 .chip i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
@@ -81,7 +82,7 @@ body.focused .lbl.sun{opacity:0;pointer-events:none}
 .chip[aria-current=true] i{background:#fff;box-shadow:none}
 
 /* panel */
-#panel{position:fixed;z-index:6;right:max(16px,2vw);top:76px;bottom:84px;width:min(440px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + 40px));transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#panel{position:fixed;z-index:6;right:max(16px,2vw);top:76px;bottom:calc(var(--dockh,64px) + 12px);width:min(440px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + 40px));transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 30px 80px rgba(0,0,0,.5)}
 body.focused #panel{transform:none}
 @supports(backdrop-filter:blur(10px)){#panel{backdrop-filter:blur(14px)}}
 .ph{display:flex;align-items:flex-start;gap:14px;padding:20px 20px 14px;border-bottom:1px solid var(--line)}
@@ -280,7 +281,7 @@ function go(i,fromHash){
   lblEls.forEach((l,k)=>l.classList.toggle('on',k===i));
   if(i>=0){
     renderPanel(i);
-    chips.children[i].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'});
+    {const c=chips.children[i];if(chips.scrollWidth>chips.clientWidth)chips.scrollTo({left:c.offsetLeft-(chips.clientWidth-c.offsetWidth)/2,behavior:reduce?'auto':'smooth'})}
     if(!fromHash&&location.hash!=='#'+P[i].id){try{history.replaceState(null,'','#'+P[i].id)}catch(e){location.hash=P[i].id}}
   }else if(!fromHash&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   if(window.cam) cam.fly(i);
@@ -391,14 +392,15 @@ function start3D(){
   let ps=1;
   const fitR=()=>{
     const w=canvas.clientWidth,h=canvas.clientHeight,ib=intro.getBoundingClientRect(),t=Math.tan(.3927);
-    const side=w>=1200, aw=side?w-ib.right:w, ah=side?h-150:h-Math.max(ib.bottom,0)-110;
+    const side=w>=1200, aw=side?w-ib.right:w, dk=$('#dock').offsetHeight, ah=side?h-dk-110:h-Math.max(ib.bottom,0)-dk-64;
     o.pht=aw/ah>1.5?1.1:.82;
-    const d=Math.max(66*1.12/(t*Math.max(aw,200)/h), 66*(Math.cos(o.pht)+.18)/(t*Math.max(ah,160)/h), 95);
+    const d=Math.max(66*1.12/(t*Math.max(aw,200)/h), 66*(Math.cos(o.pht)+.22)/(t*Math.max(ah,160)/h), 95);
     ps=Math.min(1.8,Math.max(1,d/105));return d};
   o.rad=o.wr=fitR()*1.6;o.ph=o.pht;
   window.cam={fly(i){o.wr=i>=0?P[i].size*ps*(innerWidth<760?7.5:6.2)+3:fitR();if(i>=0)o.pht=Math.min(o.ph,1.15)}};
 
   function size(){const w=canvas.clientWidth,h=canvas.clientHeight;R.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(focusI<0)o.wr=fitR()}
+  const dockRO=new ResizeObserver(()=>{body.style.setProperty('--dockh',$('#dock').offsetHeight+'px');size()});dockRO.observe($('#dock'));
   const ro=new ResizeObserver(size);ro.observe(canvas);size();
 
   /* input */
@@ -440,7 +442,7 @@ function start3D(){
     const w=canvas.clientWidth,h=canvas.clientHeight, wide=w>=760;
     let ox=0,oy=0;
     if(focusI>=0){if(wide)ox=(Math.min(440,w-32)+24)/2;else oy=Math.min(h*.6,560)/2}
-    else{const ib=intro.getBoundingClientRect();if(w>=1200)ox=-ib.right/2;else oy=-(ib.bottom-80)/2}
+    else{const ib=intro.getBoundingClientRect();if(w>=1200)ox=-ib.right/2;else oy=-(ib.bottom-$('#dock').offsetHeight)/2}
     o.off+=(ox-o.off)*k;o.offY+=(oy-o.offY)*k;
     if(Math.abs(o.off)>.5||Math.abs(o.offY)>.5)camera.setViewOffset(w,h,o.off,o.offY,w,h);else camera.clearViewOffset();
     camera.position.set(tgt.x+o.rad*Math.sin(o.ph)*Math.sin(o.th),tgt.y+o.rad*Math.cos(o.ph),tgt.z+o.rad*Math.sin(o.ph)*Math.cos(o.th));
