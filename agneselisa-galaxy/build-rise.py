@@ -23,15 +23,19 @@ html, n = re.subn(r'@media\((max-(?:width|height)[^{]*)\{', r'@media(max-width:0
 assert n >= 7, n
 html = html.replace('innerWidth<760?7.5:6.2', 'canvas.clientWidth<760?7.5:6.2')
 html = html.replace('</style>',
-  '#stage{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--bg)}'
-  '#cv{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transform:scale(var(--s,1))}'
+  '#stage{position:relative;display:block;width:100%;height:56.25vw;aspect-ratio:16/9;overflow:hidden;background:var(--bg)}'
+  '#cv{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;transform-origin:0 0;transform:translate(var(--x,0px),var(--y,0px)) scale(var(--s,1))}'
   'body{overflow:visible!important}'
   '#dock nav{gap:6px;flex-wrap:nowrap}.chip{padding:7px 11px;font-size:13.5px;gap:7px}#hint{display:none}</style>', 1)
 html = html.replace('<style>', '<style>\n/* WIDESCREEN 16:9 FOR RISE: designed at 1280x720 and scaled to fit the block width on every device */\n', 1)
 html = html.replace('<body>\n', '<body>\n<div id="stage"><div id="cv">\n', 1)
 fit = ('<script>{const st=document.getElementById("stage");'
-       'const fitStage=()=>st.style.setProperty("--s",st.clientWidth/1280);'
-       'const stageRO=new ResizeObserver(fitStage);stageRO.observe(st);fitStage();}</script>\n')
+       # Fit the 1280x720 canvas inside whatever area is visible: the block's width, and the
+       # frame's height if Rise gives the block a fixed height (then it letterboxes, centered).
+       'const fitStage=()=>{const w=st.clientWidth,h=Math.min(st.clientHeight,innerHeight||st.clientHeight),'
+       's=Math.min(w/1280,h/720);st.style.setProperty("--s",s);'
+       'st.style.setProperty("--x",(w-1280*s)/2+"px");st.style.setProperty("--y",(h-720*s)/2+"px")};'
+       'const stageRO=new ResizeObserver(fitStage);stageRO.observe(st);addEventListener("resize",fitStage);fitStage();}</script>\n')
 html = html.replace(cdn, '</div></div>\n' + fit + cdn, 1)
 html = html.replace(cdn, '<script>' + three + '</script>').replace('src="portrait.png"', f'src="{portrait}"')
 out = here / 'rise/agneselisa-galaxy-rise.html'; out.write_text(html)

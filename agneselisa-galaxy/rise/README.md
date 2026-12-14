@@ -33,7 +33,7 @@ If your Rise has **Multimedia → Code**, open `agneselisa-galaxy-rise.html` in 
 - **Phones:** sideways drags rotate the galaxy, and vertical swipes scroll the lesson.
 - **Progress:** "Explored N of 11" in the header counts the planets visited, and each one visited gets a check mark. This is saved in the learner's own browser; it is not reported to the LMS.
 - **Links:** panel links open agneselisa.net in a new tab.
-- **Shape:** strict 16:9 on every device, designed at 1280 × 720 and scaled to fit. On a phone the text and buttons are small; learners can still tap the planets and the section buttons.
+- **Shape:** strict 16:9 on every device, designed at 1280 × 720 and scaled to fit. On a phone the text and buttons are small; learners can still tap the planets and the section buttons. If Rise gives the block a fixed height instead of growing it, the whole 16:9 galaxy shrinks to fit that height and centers on dark space, so nothing is cut off.
 - **Section buttons:** all 11 show at once, wrapping onto a second row when needed. Phones keep one row you can swipe.
 
 ## Rebuilding after edits
