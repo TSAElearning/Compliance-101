@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@400;600;700&display=swap">
 <style>
-/* BLOCK SHAPE IN RISE: widescreen 16:9 (try 4/3 for taller). Phones, under 760px wide, use the fixed height instead. */
-:root{--rise-ratio:16/9;--rise-h-phone:880px}
+/* WIDESCREEN 16:9 FOR RISE: designed at 1280x720 and scaled to fit the block width on every device */
 
 :root{color-scheme:dark;--bg:#0a0710;--ink:#f6eef3;--mute:#c9b9c3;--pink:#fb247c;--rose:#af1956;--soft:#ff83bb;--gold:#e0a82e;--card:rgba(20,12,22,.86);--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;min-width:0}
@@ -34,7 +33,7 @@ header .sp{flex:1}
 .btn:hover{border-color:var(--soft)}
 .btn.pri{background:var(--pink);border-color:var(--pink);color:#fff}
 .btn.pri:hover{background:#ff3d8d}
-@media(max-width:560px){header .site{display:none}.brand span{font-size:15px}}
+@media(max-width:0px) and (max-width:560px){header .site{display:none}.brand span{font-size:15px}}
 
 /* intro card */
 #intro{position:absolute;left:max(16px,3vw);top:84px;width:min(440px,calc(100% - 32px));z-index:4;transition:opacity .4s,transform .4s}
@@ -43,8 +42,8 @@ header .sp{flex:1}
 #intro .row{display:flex;flex-wrap:wrap;gap:10px}
 #intro .tag{color:var(--soft);font-weight:500;margin-bottom:10px}
 body.focused #intro{opacity:0;transform:translateY(-10px);pointer-events:none}
-@media(max-width:760px){#intro{top:70px}#intro h1{font-size:30px}#intro p{font-size:15px;margin-bottom:12px}}
-@media(max-height:620px) and (max-width:760px){#intro p{display:none}}
+@media(max-width:0px) and (max-width:760px){#intro{top:70px}#intro h1{font-size:30px}#intro p{font-size:15px;margin-bottom:12px}}
+@media(max-width:0px) and (max-height:620px) and (max-width:760px){#intro p{display:none}}
 
 /* hint */
 #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dockh,64px) + 16px);color:var(--mute);font-size:13px;background:rgba(10,7,16,.6);padding:6px 14px;border-radius:999px;white-space:nowrap;z-index:3;transition:opacity .5s}
@@ -60,10 +59,10 @@ body.focused #hint,body.touched #hint{opacity:0}
 body.alldone #done{display:block}
 body.focused #zoom{left:max(16px,3vw)}
 body.flat #zoom{display:none}
-@media(max-width:760px){body.focused #zoom{display:none}#prog span{display:none}}
-@media(max-height:640px){#intro{top:64px}#intro h1{font-size:28px;margin-bottom:8px}#intro p{font-size:15px;margin-bottom:10px}#intro .tag{margin-bottom:4px}#panel{top:64px}header{padding-block:8px}}
-@media(max-height:520px){#intro p:not(.tag){display:none}}
-@media(max-width:1199px){#intro{width:calc(100% - 32px)}#intro p:not(.tag){display:none}#intro h1{font-size:28px;margin-bottom:12px}#intro .btn{min-height:44px;padding:8px 14px;font-size:14px}#hint{display:none}}
+@media(max-width:0px) and (max-width:760px){body.focused #zoom{display:none}#prog span{display:none}}
+@media(max-width:0px) and (max-height:640px){#intro{top:64px}#intro h1{font-size:28px;margin-bottom:8px}#intro p{font-size:15px;margin-bottom:10px}#intro .tag{margin-bottom:4px}#panel{top:64px}header{padding-block:8px}}
+@media(max-width:0px) and (max-height:520px){#intro p:not(.tag){display:none}}
+@media(max-width:0px) and (max-width:1199px){#intro{width:calc(100% - 32px)}#intro p:not(.tag){display:none}#intro h1{font-size:28px;margin-bottom:12px}#intro .btn{min-height:44px;padding:8px 14px;font-size:14px}#hint{display:none}}
 
 /* labels */
 #labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
@@ -77,7 +76,7 @@ body.focused .lbl.sun{opacity:0;pointer-events:none}
 /* dock */
 #dock{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:10px max(16px,3vw) calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(10,7,16,.92) 40%)}
 #dock nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;scrollbar-width:none;padding:4px 2px}
-@media(max-width:560px){#dock nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory}}
+@media(max-width:0px) and (max-width:560px){#dock nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory}}
 #dock nav::-webkit-scrollbar{display:none}
 .chip{flex:none;scroll-snap-align:start;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(20,12,22,.8);font-size:14px;font-weight:500;white-space:nowrap}
 .chip i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
@@ -126,7 +125,7 @@ blockquote footer{margin-top:8px;color:var(--ink);font-size:14px}
 .pn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .pn button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-size:14px;padding:8px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pn button:hover{border-color:var(--soft)}
-@media(max-width:760px){
+@media(max-width:0px) and (max-width:760px){
  #panel{left:0;right:0;width:auto;top:auto;bottom:0;height:min(60%,560px);border-radius:22px 22px 0 0;transform:translateY(105%);z-index:7}
  .ph{padding:16px 16px 10px}.pb{padding:12px 16px 18px}.pf{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}
  .portrait{width:104px}
@@ -140,17 +139,17 @@ body.flat{background:radial-gradient(circle at 70% 40%,#3a0f28,var(--bg) 60%)}
 #load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mute);font-size:14px;z-index:1}
 
 /* short blocks, such as a 16:9 Rise block: compact controls, galaxy gets the space */
-@media(max-height:600px){header{padding-block:6px}.brand{font-size:15px;min-height:38px}header .btn{min-height:38px;padding:7px 12px;font-size:14px}
+@media(max-width:0px) and (max-height:600px){header{padding-block:6px}.brand{font-size:15px;min-height:38px}header .btn{min-height:38px;padding:7px 12px;font-size:14px}
  #intro{display:none}
  #dock{padding-top:4px;padding-bottom:8px}#dock nav{gap:6px}.chip{min-height:36px;padding:5px 11px;font-size:13px;gap:6px}.chip i{width:10px;height:10px}
  #zoom button{width:38px;height:38px;font-size:19px}
  #panel{top:54px;bottom:10px;border-radius:18px}body.focused #dock{opacity:0;pointer-events:none}.ph{padding:12px 16px 8px;gap:10px}.ph .sw{width:30px;height:30px}.ph h2{font-size:22px}.kick{margin-bottom:2px}#close{width:38px;height:38px}
  .pb{padding:10px 16px 14px}.pf{padding:8px 16px 10px;gap:6px}.pf .cta{min-height:40px;padding:8px 14px}.pn button{min-height:36px}}
 @media(prefers-reduced-motion:reduce){#panel,#intro,.lbl,#hint{transition:none}}
-#stage{position:relative;display:block;width:100%;aspect-ratio:var(--rise-ratio);overflow:hidden;background:var(--bg)}@media(max-width:760px){#stage{aspect-ratio:auto;height:var(--rise-h-phone)}}body{overflow:visible!important}</style>
+#stage{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--bg)}#cv{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transform:scale(var(--s,1))}body{overflow:visible!important}#dock nav{gap:6px;flex-wrap:nowrap}.chip{padding:7px 11px;font-size:13.5px;gap:7px}#hint{display:none}</style>
 </head>
 <body>
-<div id="stage">
+<div id="stage"><div id="cv">
 <canvas id="scene" aria-label="3D galaxy of website sections. Use the section buttons below to navigate."></canvas>
 <div id="load">Loading the galaxy…</div>
 <div id="labels"></div>
@@ -181,7 +180,8 @@ body.flat{background:radial-gradient(circle at 70% 40%,#3a0f28,var(--bg) 60%)}
 
 <div id="dock"><nav id="chips" aria-label="Galaxy sections"></nav></div>
 
-</div>
+</div></div>
+<script>{const st=document.getElementById("stage");const fitStage=()=>st.style.setProperty("--s",st.clientWidth/1280);const stageRO=new ResizeObserver(fitStage);stageRO.observe(st);fitStage();}</script>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -415,7 +415,7 @@ function start3D(){
     const d=Math.max(66*1.12/(t*Math.max(aw,200)/h), 66*(Math.cos(o.pht)+.22)/(t*Math.max(ah,160)/h), 95);
     ps=Math.min(1.8,Math.max(1,d/105));return d};
   o.rad=o.wr=fitR()*1.6;o.ph=o.pht;
-  window.cam={fly(i){o.wr=i>=0?P[i].size*ps*(innerWidth<760?7.5:6.2)+3:fitR();if(i>=0)o.pht=Math.min(o.ph,1.15)}};
+  window.cam={fly(i){o.wr=i>=0?P[i].size*ps*(canvas.clientWidth<760?7.5:6.2)+3:fitR();if(i>=0)o.pht=Math.min(o.ph,1.15)}};
 
   function size(){const w=canvas.clientWidth,h=canvas.clientHeight;R.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(focusI<0)o.wr=fitR()}
   const dockRO=new ResizeObserver(()=>{body.style.setProperty('--dockh',$('#dock').offsetHeight+'px');size()});dockRO.observe($('#dock'));
@@ -460,7 +460,7 @@ function start3D(){
     const w=canvas.clientWidth,h=canvas.clientHeight, wide=w>=760;
     let ox=0,oy=0;
     if(focusI>=0){if(wide)ox=(Math.min(440,w-32)+24)/2;else oy=Math.min(h*.6,560)/2}
-    else{const ib=intro.getBoundingClientRect();if(w>=1200)ox=-ib.right/2;else oy=-(Math.max(ib.bottom,56)-$('#dock').offsetHeight)/2}
+    else{const ib=intro.getBoundingClientRect();if(w>=1200){ox=-ib.right/2;oy=-(56-$('#dock').offsetHeight)/2}else oy=-(Math.max(ib.bottom,56)-$('#dock').offsetHeight)/2}
     o.off+=(ox-o.off)*k;o.offY+=(oy-o.offY)*k;
     if(Math.abs(o.off)>.5||Math.abs(o.offY)>.5)camera.setViewOffset(w,h,o.off,o.offY,w,h);else camera.clearViewOffset();
     camera.position.set(tgt.x+o.rad*Math.sin(o.ph)*Math.sin(o.th),tgt.y+o.rad*Math.cos(o.ph),tgt.z+o.rad*Math.sin(o.ph)*Math.cos(o.th));

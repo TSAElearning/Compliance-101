@@ -449,7 +449,7 @@ function start3D(){
     const w=canvas.clientWidth,h=canvas.clientHeight, wide=w>=760;
     let ox=0,oy=0;
     if(focusI>=0){if(wide)ox=(Math.min(440,w-32)+24)/2;else oy=Math.min(h*.6,560)/2}
-    else{const ib=intro.getBoundingClientRect();if(w>=1200)ox=-ib.right/2;else oy=-(Math.max(ib.bottom,56)-$('#dock').offsetHeight)/2}
+    else{const ib=intro.getBoundingClientRect();if(w>=1200){ox=-ib.right/2;oy=-(56-$('#dock').offsetHeight)/2}else oy=-(Math.max(ib.bottom,56)-$('#dock').offsetHeight)/2}
     o.off+=(ox-o.off)*k;o.offY+=(oy-o.offY)*k;
     if(Math.abs(o.off)>.5||Math.abs(o.offY)>.5)camera.setViewOffset(w,h,o.off,o.offY,w,h);else camera.clearViewOffset();
     camera.position.set(tgt.x+o.rad*Math.sin(o.ph)*Math.sin(o.th),tgt.y+o.rad*Math.cos(o.ph),tgt.z+o.rad*Math.sin(o.ph)*Math.cos(o.th));
